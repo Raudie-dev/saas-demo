@@ -386,7 +386,7 @@
     <div id="mobile-menu-backdrop" class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs hidden opacity-0 transition-opacity duration-200 md:hidden"></div>
 
     <!-- Mobile Bottom Floating Popover Menu (Matching User Reference) -->
-    <div id="mobile-floating-menu" class="fixed bottom-20 right-3.5 z-50 w-64 max-w-[85vw] bg-slate-950/98 backdrop-blur-2xl border border-slate-800/90 rounded-3xl p-2.5 shadow-2xl shadow-black/90 hidden opacity-0 scale-95 transition-all duration-200 origin-bottom-right md:hidden">
+    <div id="mobile-floating-menu" class="fixed bottom-24 right-3.5 z-50 w-64 max-w-[85vw] bg-slate-950/98 backdrop-blur-2xl border border-slate-800/90 rounded-3xl p-2.5 shadow-2xl shadow-black/90 hidden opacity-0 scale-95 transition-all duration-200 origin-bottom-right md:hidden">
         {% if current_business %}
         <div class="px-3.5 py-2.5 mb-1.5 rounded-2xl bg-rose-950/30 border border-rose-900/30">
             <p class="text-[10px] font-bold text-rose-400 uppercase tracking-wider truncate">{{ business_type_display }}</p>
@@ -486,44 +486,44 @@
         </div>
     </div>
 
-    <!-- Mobile Bottom Navigation Bar (Dock) -->
-    <nav id="mobile-bottom-bar" class="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-slate-950/95 backdrop-blur-md border-t border-slate-800/90 px-2 py-1 shadow-2xl shadow-black/80" style="padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);">
-        <div class="grid grid-cols-5 items-center justify-around text-center">
+        <!-- Mobile Bottom Navigation Bar (Dock) -->
+    <nav id="mobile-bottom-bar" class="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-slate-950/95 backdrop-blur-md border-t border-slate-800/90 px-2 pt-2 pb-1.5 shadow-2xl shadow-black/80" style="padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);">
+        <div class="grid grid-cols-5 items-center justify-items-stretch text-center">
             <!-- Tab 1: Inicio -->
-            <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center py-1 transition active:scale-95 {% if request.resolver_match.url_name == 'dashboard' %}text-rose-400 font-bold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
-                <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
-                <span class="text-[10px] leading-tight">Inicio</span>
+            <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition active:scale-95 {% if request.resolver_match.url_name == 'dashboard' %}text-rose-400 font-bold{% else %}text-slate-400 hover:text-slate-200 font-medium{% endif %}">
+                <i data-lucide="home" class="w-6 h-6 mb-1 shrink-0"></i>
+                <span class="text-xs leading-none tracking-tight whitespace-nowrap">Inicio</span>
             </a>
 
             <!-- Tab 2: Agenda -->
-            <a href="{% url 'agenda' %}" class="flex flex-col items-center justify-center py-1 transition active:scale-95 {% if 'agenda' in request.path or 'appointment' in request.resolver_match.url_name %}text-rose-400 font-bold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
-                <i data-lucide="calendar" class="w-5 h-5 mb-0.5"></i>
-                <span class="text-[10px] leading-tight">Agenda</span>
+            <a href="{% url 'agenda' %}" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition active:scale-95 {% if 'agenda' in request.path or 'appointment' in request.resolver_match.url_name %}text-rose-400 font-bold{% else %}text-slate-400 hover:text-slate-200 font-medium{% endif %}">
+                <i data-lucide="calendar" class="w-6 h-6 mb-1 shrink-0"></i>
+                <span class="text-xs leading-none tracking-tight whitespace-nowrap">Agenda</span>
             </a>
 
-            <!-- Tab 3: Ventas POS (o Inventario) -->
+            <!-- Tab 3: Ventas (o Inventario) -->
             {% if modules_enabled.pos %}
-            <a href="{% url 'pos_terminal' %}" class="flex flex-col items-center justify-center py-1 transition active:scale-95 {% if request.resolver_match.url_name == 'pos_terminal' %}text-rose-400 font-bold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
-                <i data-lucide="shopping-bag" class="w-5 h-5 mb-0.5"></i>
-                <span class="text-[10px] leading-tight">Ventas POS</span>
+            <a href="{% url 'pos_terminal' %}" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition active:scale-95 {% if request.resolver_match.url_name == 'pos_terminal' %}text-rose-400 font-bold{% else %}text-slate-400 hover:text-slate-200 font-medium{% endif %}">
+                <i data-lucide="shopping-bag" class="w-6 h-6 mb-1 shrink-0"></i>
+                <span class="text-xs leading-none tracking-tight whitespace-nowrap">Ventas</span>
             </a>
             {% else %}
-            <a href="{% url 'inventory_list' %}" class="flex flex-col items-center justify-center py-1 transition active:scale-95 {% if 'inventario' in request.path %}text-rose-400 font-bold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
-                <i data-lucide="package" class="w-5 h-5 mb-0.5"></i>
-                <span class="text-[10px] leading-tight">Stock</span>
+            <a href="{% url 'inventory_list' %}" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition active:scale-95 {% if 'inventario' in request.path %}text-rose-400 font-bold{% else %}text-slate-400 hover:text-slate-200 font-medium{% endif %}">
+                <i data-lucide="package" class="w-6 h-6 mb-1 shrink-0"></i>
+                <span class="text-xs leading-none tracking-tight whitespace-nowrap">Stock</span>
             </a>
             {% endif %}
 
             <!-- Tab 4: Clientes -->
-            <a href="{% url 'client_list' %}" class="flex flex-col items-center justify-center py-1 transition active:scale-95 {% if 'crm' in request.path %}text-rose-400 font-bold{% else %}text-slate-400 hover:text-slate-200{% endif %}">
-                <i data-lucide="users" class="w-5 h-5 mb-0.5"></i>
-                <span class="text-[10px] leading-tight">Clientes</span>
+            <a href="{% url 'client_list' %}" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition active:scale-95 {% if 'crm' in request.path %}text-rose-400 font-bold{% else %}text-slate-400 hover:text-slate-200 font-medium{% endif %}">
+                <i data-lucide="users" class="w-6 h-6 mb-1 shrink-0"></i>
+                <span class="text-xs leading-none tracking-tight whitespace-nowrap">Clientes</span>
             </a>
 
             <!-- Tab 5: Menú (Abre el popup flotante) -->
-            <button type="button" id="mobile-menu-trigger-btn" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-white transition active:scale-95 cursor-pointer">
-                <i data-lucide="menu" id="mobile-menu-trigger-icon" class="w-5 h-5 mb-0.5"></i>
-                <span class="text-[10px] leading-tight font-medium">Menú</span>
+            <button type="button" id="mobile-menu-trigger-btn" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-400 hover:text-white transition active:scale-95 cursor-pointer font-medium">
+                <i data-lucide="menu" id="mobile-menu-trigger-icon" class="w-6 h-6 mb-1 shrink-0"></i>
+                <span class="text-xs leading-none tracking-tight whitespace-nowrap">Menú</span>
             </button>
         </div>
     </nav>
@@ -639,7 +639,7 @@
         </div>
 
         <!-- Page Content Area (Light Base) -->
-        <main class="flex-1 overflow-y-auto min-h-0 p-3.5 sm:p-6 custom-scrollbar bg-slate-50 pb-24 md:pb-6">
+        <main class="flex-1 overflow-y-auto min-h-0 p-3.5 sm:p-6 custom-scrollbar bg-slate-50 pb-28 md:pb-6">
             {% block content %}{% endblock %}
         </main>
     </div>
