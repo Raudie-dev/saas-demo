@@ -4,6 +4,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.utils import timezone
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 from django.db import models
 
 from apps.business.models import Business, StaffMember
@@ -575,8 +576,10 @@ def quote_status_update_view(request, quote_id):
         if new_status in dict(Quote.STATUS_CHOICES):
             quote.status = new_status
             quote.save(update_fields=['status'])
+            messages.success(request, f"Estado de cotización #{quote.quote_number} actualizado a '{quote.get_status_display()}'.")
 
-    return redirect('quote_detail', quote_id=quote.id)
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER') or redirect('quote_detail', quote_id=quote.id).url
+    return redirect(next_url)
 
 
 @login_required
@@ -747,7 +750,9 @@ def quote_delete_view(request, quote_id):
 
     quote = get_object_or_404(Quote, id=quote_id, business=business)
     if request.method == 'POST':
+        num = quote.quote_number
         quote.delete()
+        messages.success(request, f"Cotización #{num} eliminada correctamente.")
         return redirect('quote_list')
 
     return redirect('quote_detail', quote_id=quote.id)

@@ -56,10 +56,10 @@ class Quote(TimeStampedModel):
     ]
 
     PRICING_TYPE_CHOICES = [
-        ('FIXED', 'Precio Fijo / Por Proyecto'),
-        ('HOURLY', 'Por Horas de Trabajo'),
-        ('PERFORMANCE', 'Por Desempeño / Resultados'),
-        ('HYBRID', 'Mixto (Horas, Fijo y Desempeño)'),
+        ('FIXED', 'Precio Fijo'),
+        ('HOURLY', 'Por Horas'),
+        ('PERFORMANCE', 'Por Desempeño'),
+        ('HYBRID', 'Mixto'),
     ]
 
     business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="quotes")
@@ -91,9 +91,9 @@ class Quote(TimeStampedModel):
 
 class QuoteItem(TimeStampedModel):
     ITEM_TYPE_CHOICES = [
-        ('FIXED', 'Servicio / Monto Fijo'),
-        ('HOURLY', 'Horas de Trabajo'),
-        ('PERFORMANCE', 'Por Desempeño / Hito de Éxito'),
+        ('FIXED', 'Monto Fijo'),
+        ('HOURLY', 'Por Horas'),
+        ('PERFORMANCE', 'Por Desempeño'),
     ]
 
     quote = models.ForeignKey(Quote, on_delete=models.CASCADE, related_name="items")
