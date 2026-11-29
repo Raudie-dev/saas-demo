@@ -2,6 +2,7 @@ import os
 import uuid
 import datetime
 import json
+import ssl
 import urllib.request
 import urllib.parse
 from decimal import Decimal
@@ -706,7 +707,7 @@ def business_config_view(request):
     try:
         url = f"{GATEWAY_BASE_URL}/status?user={session_user}"
         req = urllib.request.Request(url, headers={'User-Agent': 'Django-RauDieOS'})
-        with urllib.request.urlopen(req, timeout=6) as resp:
+        with _gw_urlopen(req, timeout=6) as resp:
             data = json.loads(resp.read().decode('utf-8'))
             gw_status = {'online': True, 'status': data.get('status', 'disconnected')}
     except Exception:
@@ -1499,6 +1500,15 @@ def staff_delete_view(request, staff_id):
 
 GATEWAY_BASE_URL = getattr(settings, 'WHATSAPP_GATEWAY_URL', None) or os.environ.get('WHATSAPP_GATEWAY_URL', 'http://127.0.0.1:3000').rstrip('/')
 
+# Contexto SSL sin verificación para llamadas internas (loopback HTTPS en cPanel)
+_gw_ssl_ctx = ssl.create_default_context()
+_gw_ssl_ctx.check_hostname = False
+_gw_ssl_ctx.verify_mode = ssl.CERT_NONE
+
+def _gw_urlopen(req, timeout=6):
+    """urllib.request.urlopen wrapper que omite verificación SSL para el gateway interno."""
+    return urllib.request.urlopen(req, timeout=timeout, context=_gw_ssl_ctx)
+
 def _gw_user(business):
     return str(business.id) if business else "default"
 
@@ -1619,7 +1629,7 @@ def whatsapp_config_view(request):
     try:
         url = f"{GATEWAY_BASE_URL}/status?user={session_user}"
         req = urllib.request.Request(url, headers={'User-Agent': 'Django-RauDieOS'})
-        with urllib.request.urlopen(req, timeout=6) as resp:
+        with _gw_urlopen(req, timeout=6) as resp:
             data = json.loads(resp.read().decode('utf-8'))
             gw_status = {'online': True, 'status': data.get('status', 'disconnected')}
     except Exception:
@@ -1642,7 +1652,7 @@ def whatsapp_gateway_status_api(request):
     try:
         url = f"{GATEWAY_BASE_URL}/status?user={session_user}"
         req = urllib.request.Request(url, headers={'User-Agent': 'Django-RauDieOS'})
-        with urllib.request.urlopen(req, timeout=6) as resp:
+        with _gw_urlopen(req, timeout=6) as resp:
             data = json.loads(resp.read().decode('utf-8'))
             return JsonResponse({'online': True, 'status': data.get('status', 'disconnected')})
     except Exception as e:
@@ -1658,7 +1668,7 @@ def whatsapp_gateway_qr_api(request):
     try:
         url = f"{GATEWAY_BASE_URL}/qr?user={session_user}"
         req = urllib.request.Request(url, headers={'User-Agent': 'Django-RauDieOS'})
-        with urllib.request.urlopen(req, timeout=6) as resp:
+        with _gw_urlopen(req, timeout=6) as resp:
             data = json.loads(resp.read().decode('utf-8'))
             return JsonResponse({'online': True, 'qr': data.get('qr'), 'status': data.get('status', 'disconnected')})
     except Exception as e:
@@ -1677,11 +1687,11 @@ def whatsapp_gateway_generate_api(request):
     try:
         url = f"{GATEWAY_BASE_URL}/generate?user={session_user}"
         req = urllib.request.Request(url, data=b'{}', headers={'Content-Type': 'application/json', 'User-Agent': 'Django-RauDieOS'})
-        with urllib.request.urlopen(req, timeout=12) as resp:
+        with _gw_urlopen(req, timeout=20) as resp:
             data = json.loads(resp.read().decode('utf-8'))
             return JsonResponse({'success': True, 'qr': data.get('qr'), 'status': 'initializing'})
     except Exception as e:
-        return JsonResponse({'success': False, 'error': f"Microservicio no responde en {GATEWAY_BASE_URL}. Inicia el gateway ejecutando 'npm start' dentro de la carpeta whatsapp-gateway."})
+        return JsonResponse({'success': False, 'error': f"Microservicio no responde en {GATEWAY_BASE_URL} ({e})."})
 
 @login_required
 @ensure_csrf_cookie
@@ -1697,7 +1707,7 @@ def whatsapp_gateway_unlink_api(request):
     try:
         url = f"{GATEWAY_BASE_URL}/unlink?user={session_user}"
         req = urllib.request.Request(url, data=b'{}', headers={'Content-Type': 'application/json', 'User-Agent': 'Django-RauDieOS'})
-        with urllib.request.urlopen(req, timeout=5) as resp:
+        with _gw_urlopen(req, timeout=5) as resp:
             data = json.loads(resp.read().decode('utf-8'))
             return JsonResponse({'success': True, 'status': 'unlinked'})
     except Exception as e:
@@ -1727,13 +1737,13 @@ def whatsapp_gateway_send_reminder_api(request):
     try:
         status_url = f"{GATEWAY_BASE_URL}/status?user={session_user}"
         st_req = urllib.request.Request(status_url, headers={'User-Agent': 'Django-RauDieOS'})
-        with urllib.request.urlopen(st_req, timeout=6) as st_resp:
+        with _gw_urlopen(st_req, timeout=6) as st_resp:
             st_data = json.loads(st_resp.read().decode('utf-8'))
             if st_data.get('status') == 'connected':
                 send_url = f"{GATEWAY_BASE_URL}/send?user={session_user}"
                 payload = json.dumps({'number': clean_phone, 'message': message}).encode('utf-8')
                 send_req = urllib.request.Request(send_url, data=payload, headers={'Content-Type': 'application/json', 'User-Agent': 'Django-RauDieOS'})
-                with urllib.request.urlopen(send_req, timeout=6) as send_resp:
+                with _gw_urlopen(send_req, timeout=6) as send_resp:
                     send_data = json.loads(send_resp.read().decode('utf-8'))
                     if send_data.get('ok'):
                         return JsonResponse({'success': True, 'sent_direct': True, 'message': 'Mensaje enviado directamente por WhatsApp Gateway'})

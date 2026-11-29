@@ -1,5 +1,6 @@
 import os
 import json
+import ssl
 import urllib.request
 from django.conf import settings
 from django.shortcuts import render, redirect
@@ -103,7 +104,10 @@ def ai_dashboard_view(request):
     try:
         url = f"{GATEWAY_BASE_URL}/status?user={business.id}"
         req = urllib.request.Request(url, headers={'User-Agent': 'Django-RauDieOS'})
-        with urllib.request.urlopen(req, timeout=6) as resp:
+        ssl_ctx = ssl.create_default_context()
+        ssl_ctx.check_hostname = False
+        ssl_ctx.verify_mode = ssl.CERT_NONE
+        with urllib.request.urlopen(req, timeout=6, context=ssl_ctx) as resp:
             data = json.loads(resp.read().decode('utf-8'))
             gw_status = {'online': True, 'status': data.get('status', 'disconnected')}
     except Exception:

@@ -126,7 +126,8 @@ def send_booking_notification_to_client(business, appointment, event_type='PENDI
                 f"{GATEWAY_BASE_URL}/send",
                 params={'user': str(business.id)},
                 json={'number': clean_phone, 'message': msg},
-                timeout=3
+                timeout=3,
+                verify=False
             )
             if res.status_code == 200 and res.json().get('success'):
                 delivery_channels.append('WhatsApp')
