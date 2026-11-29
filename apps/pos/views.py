@@ -527,6 +527,27 @@ def api_quick_create_client_view(request):
         phone = f"{phone_prefix}{clean_num}" if clean_num else "Sin teléfono"
 
     try:
+        # Prevenir duplicados por envíos dobles o concurrencia inmediata (ventana de 10 segundos)
+        recent_threshold = timezone.now() - datetime.timedelta(seconds=10)
+        recent_clients = Client.objects.filter(
+            business=business,
+            first_name__iexact=first_name,
+            last_name__iexact=last_name,
+            created_at__gte=recent_threshold
+        )
+        if phone != "Sin teléfono":
+            recent_clients = recent_clients.filter(phone=phone)
+        existing_client = recent_clients.first()
+
+        if existing_client:
+            return JsonResponse({
+                'success': True,
+                'client_id': str(existing_client.id),
+                'full_name': existing_client.full_name,
+                'phone': existing_client.phone or '',
+                'tax_id': existing_client.tax_id or '',
+            })
+
         client = Client.objects.create(
             business=business,
             first_name=first_name,
@@ -538,7 +559,7 @@ def api_quick_create_client_view(request):
         )
         return JsonResponse({
             'success': True,
-            'client_id': client.id,
+            'client_id': str(client.id),
             'full_name': client.full_name,
             'phone': client.phone or '',
             'tax_id': client.tax_id or '',

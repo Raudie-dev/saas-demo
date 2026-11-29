@@ -280,7 +280,10 @@
         if (modal) {
             modal.classList.add('hidden');
             const form = document.getElementById('quick-client-form');
-            if (form) form.reset();
+            if (form) {
+                form.reset();
+                form.dataset.submitting = 'false';
+            }
             const err = document.getElementById('quick-client-error');
             if (err) err.classList.add('hidden');
         }
@@ -288,6 +291,9 @@
 
     document.getElementById('quick-client-form')?.addEventListener('submit', function(e) {
         e.preventDefault();
+        const form = this;
+        if (form.dataset.submitting === 'true') return;
+
         const firstName = document.getElementById('qc-first-name').value.trim();
         const lastName = document.getElementById('qc-last-name').value.trim();
         const phonePrefix = document.getElementById('qc-phone-prefix').value.trim();
@@ -302,6 +308,8 @@
             errorDiv.classList.remove('hidden');
             return;
         }
+
+        form.dataset.submitting = 'true';
 
         const formData = new FormData();
         formData.append('first_name', firstName);
@@ -328,6 +336,7 @@
         })
         .then(response => response.json())
         .then(data => {
+            form.dataset.submitting = 'false';
             submitBtn.disabled = false;
             submitBtn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> Guardar y Seleccionar';
 
@@ -348,6 +357,7 @@
         })
         .catch(err => {
             console.error('Error registrando cliente:', err);
+            form.dataset.submitting = 'false';
             submitBtn.disabled = false;
             submitBtn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> Guardar y Seleccionar';
             errorDiv.textContent = 'Error de conexión al guardar el cliente.';

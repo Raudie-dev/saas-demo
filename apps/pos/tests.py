@@ -140,3 +140,41 @@ class POSTerminalTestCase(TestCase):
         self.assertIsNotNone(sale)
         self.assertEqual(sale.items.count(), 2)
         self.assertEqual(sale.total_amount, Decimal('2700.00'))
+
+    def test_quick_create_client_deduplication(self):
+        """
+        Verify that calling api_quick_create_client_view multiple times rapidly
+        does not create duplicate clients.
+        """
+        from apps.crm.models import Client as CRMClient
+
+        url = reverse('pos_quick_client')
+        payload = {
+            'first_name': 'Carlos',
+            'last_name': 'Gomez',
+            'phone_prefix': '+54',
+            'phone_number': '1122334455',
+            'email': 'carlos@example.com',
+            'tax_id': '99887766'
+        }
+
+        # First creation
+        response1 = self.client.post(url, payload)
+        self.assertEqual(response1.status_code, 200)
+        data1 = response1.json()
+        self.assertTrue(data1['success'])
+        client_id_1 = data1['client_id']
+
+        self.assertEqual(CRMClient.objects.filter(business=self.business, first_name='Carlos', last_name='Gomez').count(), 1)
+
+        # Immediate second creation (e.g. double submit)
+        response2 = self.client.post(url, payload)
+        self.assertEqual(response2.status_code, 200)
+        data2 = response2.json()
+        self.assertTrue(data2['success'])
+        client_id_2 = data2['client_id']
+
+        # Must return the same client and count must remain 1
+        self.assertEqual(client_id_1, client_id_2)
+        self.assertEqual(CRMClient.objects.filter(business=self.business, first_name='Carlos', last_name='Gomez').count(), 1)
+

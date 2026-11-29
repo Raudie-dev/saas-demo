@@ -60,15 +60,6 @@
                     </h3>
                 </div>
 
-                {% if not gw_status.online %}
-                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-2">
-                    <div class="flex items-center gap-2 font-bold text-sm">
-                        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-700"></i>
-                        <span>Servicio Node.js iniciando</span>
-                    </div>
-                    <p>El gateway de WhatsApp se ejecuta automáticamente con el comando <code>python manage.py runserver</code>.</p>
-                </div>
-                {% endif %}
 
                 <!-- Conectado -->
                 <div id="wa-connected-state" class="{% if gw_status.status != 'connected' %}hidden{% endif %} space-y-4">

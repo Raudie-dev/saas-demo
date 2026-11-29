@@ -466,7 +466,7 @@ Revisiones: Incluye rondas de ajustes especificadas en el alcance.{% endif %}</t
             </button>
         </div>
 
-        <form id="quick-client-form" onsubmit="handleQuickClientSubmit(event)" class="space-y-4 text-xs">
+        <form id="quick-client-form" class="space-y-4 text-xs">
             {% csrf_token %}
             <div id="quick-client-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 font-semibold text-xs"></div>
 
@@ -1083,7 +1083,10 @@ Revisiones: Incluye rondas de ajustes especificadas en el alcance.{% endif %}</t
         if (modal) {
             modal.classList.add('hidden');
             const form = document.getElementById('quick-client-form');
-            if (form) form.reset();
+            if (form) {
+                form.reset();
+                form.dataset.submitting = 'false';
+            }
             const err = document.getElementById('quick-client-error');
             if (err) err.classList.add('hidden');
         }
@@ -1091,6 +1094,9 @@ Revisiones: Incluye rondas de ajustes especificadas en el alcance.{% endif %}</t
 
     function handleQuickClientSubmit(e) {
         if (e) e.preventDefault();
+        const form = document.getElementById('quick-client-form');
+        if (!form || form.dataset.submitting === 'true') return false;
+
         const firstName = document.getElementById('qc-first-name').value.trim();
         const lastName = document.getElementById('qc-last-name').value.trim();
         const phonePrefix = document.getElementById('qc-phone-prefix').value.trim();
@@ -1105,6 +1111,8 @@ Revisiones: Incluye rondas de ajustes especificadas en el alcance.{% endif %}</t
             errorDiv.classList.remove('hidden');
             return false;
         }
+
+        form.dataset.submitting = 'true';
 
         const formData = new FormData();
         formData.append('first_name', firstName);
@@ -1132,6 +1140,7 @@ Revisiones: Incluye rondas de ajustes especificadas en el alcance.{% endif %}</t
         })
         .then(response => response.json())
         .then(data => {
+            form.dataset.submitting = 'false';
             submitBtn.disabled = false;
             submitBtn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> Guardar y Seleccionar';
 
@@ -1163,6 +1172,7 @@ Revisiones: Incluye rondas de ajustes especificadas en el alcance.{% endif %}</t
         })
         .catch(err => {
             console.error('Error registrando cliente:', err);
+            form.dataset.submitting = 'false';
             submitBtn.disabled = false;
             submitBtn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> Guardar y Seleccionar';
             errorDiv.textContent = 'Error de conexión al guardar el cliente.';
@@ -1175,10 +1185,6 @@ Revisiones: Incluye rondas de ajustes especificadas en el alcance.{% endif %}</t
     document.getElementById('quick-client-form')?.addEventListener('submit', handleQuickClientSubmit);
 
     document.addEventListener('DOMContentLoaded', function() {
-        const qcForm = document.getElementById('quick-client-form');
-        if (qcForm) {
-            qcForm.addEventListener('submit', handleQuickClientSubmit);
-        }
         const checkedType = document.querySelector('input[name="pricing_type"]:checked');
         if (checkedType) {
             handlePricingTypeChange(checkedType.value);

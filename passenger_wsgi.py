@@ -13,6 +13,7 @@ if config_dir not in sys.path:
     sys.path.insert(1, config_dir)
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
+os.environ.setdefault('ENVIRONMENT', 'production')
 
 
 def _ensure_cpanel_whatsapp_gateway():
