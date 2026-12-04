@@ -91,7 +91,10 @@
                         </button>
                     </div>
 
-                    <input type="hidden" name="client_id" id="quote_client_id" value="{% if quote %}{{ quote.client_id }}{% elif preselected_client_id %}{{ preselected_client_id }}{% endif %}" required>
+                    <input type="hidden" name="client_id" id="quote_client_id" value="{% if quote %}{{ quote.client_id }}{% elif preselected_client_id %}{{ preselected_client_id }}{% endif %}">
+                    <p id="quote-client-error-msg" class="hidden text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 mt-1">
+                        Por favor, selecciona un cliente de la lista o crea uno nuevo antes de guardar la cotización.
+                    </p>
 
                     <div class="relative flex items-center">
                         <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none"></i>
@@ -1183,6 +1186,30 @@ Revisiones: Incluye rondas de ajustes especificadas en el alcance.{% endif %}</t
     }
 
     document.getElementById('quick-client-form')?.addEventListener('submit', handleQuickClientSubmit);
+
+    document.getElementById('quoteForm')?.addEventListener('submit', function(e) {
+        const clientIdInput = document.getElementById('quote_client_id');
+        const errMsg = document.getElementById('quote-client-error-msg');
+        const searchInput = document.getElementById('quote-client-search-input');
+        if (!clientIdInput || !clientIdInput.value.trim()) {
+            e.preventDefault();
+            if (errMsg) errMsg.classList.remove('hidden');
+            if (searchInput) {
+                searchInput.classList.add('border-rose-600', 'ring-2', 'ring-rose-500/30');
+                searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                searchInput.focus();
+                if (typeof openQuoteClientDropdown === 'function') openQuoteClientDropdown();
+            }
+            return false;
+        }
+        if (errMsg) errMsg.classList.add('hidden');
+        if (searchInput) searchInput.classList.remove('border-rose-600', 'ring-2', 'ring-rose-500/30');
+    });
+
+    document.getElementById('quote-client-search-input')?.addEventListener('input', function() {
+        document.getElementById('quote-client-error-msg')?.classList.add('hidden');
+        this.classList.remove('border-rose-600', 'ring-2', 'ring-rose-500/30');
+    });
 
     document.addEventListener('DOMContentLoaded', function() {
         const checkedType = document.querySelector('input[name="pricing_type"]:checked');

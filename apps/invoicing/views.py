@@ -296,8 +296,18 @@ def quote_create_view(request):
     clients = Client.objects.filter(business=business).order_by('first_name', 'last_name')
 
     if request.method == 'POST':
-        client_id = request.POST.get('client_id')
-        client = get_object_or_404(Client, id=client_id, business=business)
+        import uuid as uuid_lib
+        client_id = (request.POST.get('client_id') or '').strip()
+        client = None
+        if client_id:
+            try:
+                uuid_lib.UUID(client_id)
+                client = Client.objects.filter(id=client_id, business=business).first()
+            except ValueError:
+                client = None
+        if not client:
+            messages.error(request, "Por favor, selecciona un cliente válido antes de guardar la cotización.")
+            return redirect('quote_create')
 
         quote_date = request.POST.get('date') or timezone.now().date()
         valid_until = request.POST.get('valid_until') or (timezone.now() + timezone.timedelta(days=15)).date()
@@ -411,9 +421,16 @@ def quote_edit_view(request, quote_id):
     clients = Client.objects.filter(business=business).order_by('first_name', 'last_name')
 
     if request.method == 'POST':
-        client_id = request.POST.get('client_id')
+        import uuid as uuid_lib
+        client_id = (request.POST.get('client_id') or '').strip()
         if client_id:
-            quote.client = get_object_or_404(Client, id=client_id, business=business)
+            try:
+                uuid_lib.UUID(client_id)
+                found_client = Client.objects.filter(id=client_id, business=business).first()
+                if found_client:
+                    quote.client = found_client
+            except ValueError:
+                pass
 
         quote.date = request.POST.get('date') or quote.date
         quote.valid_until = request.POST.get('valid_until') or quote.valid_until
