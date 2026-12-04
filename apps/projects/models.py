@@ -188,6 +188,45 @@ class Project(TimeStampedModel):
             self.progress_percent = int((completed / total) * 100)
             self.save(update_fields=['progress_percent'])
 
+    @property
+    def total_collected(self):
+        """Total cobrado/pagado por el cliente en este proyecto (cuotas + créditos abonados)."""
+        from decimal import Decimal
+        inst_paid = sum(
+            (i.amount_paid or Decimal('0.00') for i in self.installments.exclude(status='CANCELLED')),
+            Decimal('0.00'),
+        )
+        credits_paid = sum(
+            (c.amount_paid or Decimal('0.00') for c in self.credits.exclude(status='CANCELLED')),
+            Decimal('0.00'),
+        )
+        return inst_paid + credits_paid
+
+    @property
+    def total_pending(self):
+        """Saldo pendiente por cobrar (cuotas pendientes + créditos/fiados pendientes)."""
+        from decimal import Decimal
+        inst_pending = sum(
+            (i.balance for i in self.installments.filter(status__in=['PENDING', 'PARTIAL', 'OVERDUE'])),
+            Decimal('0.00'),
+        )
+        credits_pending = sum(
+            (c.balance for c in self.credits.filter(status__in=['PENDING', 'PARTIAL'])),
+            Decimal('0.00'),
+        )
+        return inst_pending + credits_pending
+
+    @property
+    def total_expenses(self):
+        """Total de gastos registrados vinculados a este proyecto."""
+        from decimal import Decimal
+        return sum((e.amount or Decimal('0.00') for e in self.expenses.all()), Decimal('0.00'))
+
+    @property
+    def net_balance(self):
+        """Balance neto del proyecto (cobrado menos gastos)."""
+        return self.total_collected - self.total_expenses
+
 
 class ProjectTask(TimeStampedModel):
     STATUS_CHOICES = [

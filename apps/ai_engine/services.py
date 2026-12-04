@@ -1081,7 +1081,7 @@ def detect_inactive_clients_and_draft_campaign(business):
 
     gw_connected = False
     try:
-        st_resp = requests.get(f"{gateway_base}/status", params={'user': session_user}, timeout=2, verify=False)
+        st_resp = requests.get(f"{gateway_base}/status", params={'user': session_user}, timeout=2)
         if st_resp.status_code == 200 and st_resp.json().get('status') == 'connected':
             gw_connected = True
     except Exception:
@@ -1110,8 +1110,7 @@ def detect_inactive_clients_and_draft_campaign(business):
                     f"{gateway_base}/send",
                     params={'user': session_user},
                     json={'number': clean_phone, 'message': msg},
-                    timeout=6,
-                    verify=False
+                    timeout=6
                 )
                 if send_resp.status_code == 200 and send_resp.json().get('ok'):
                     sent_direct = True

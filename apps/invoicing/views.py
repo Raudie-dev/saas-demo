@@ -8,7 +8,7 @@ from django.contrib import messages
 from django.db import models
 
 from apps.business.models import Business, StaffMember
-from apps.invoicing.models import Invoice, InvoiceItem, Quote, QuoteItem, Expense, ExpenseCategory, PaymentPlan, PaymentInstallment
+from apps.invoicing.models import AccountReceivable, Invoice, InvoiceItem, Quote, QuoteItem, Expense, ExpenseCategory, PaymentPlan, PaymentInstallment
 from apps.crm.models import Client, Supplier
 from apps.agenda.models import Service
 from apps.inventory.models import Product
@@ -1024,10 +1024,27 @@ def payment_plan_list_view(request):
 
     calendar_events_json = json.dumps(calendar_events)
 
+    credits_qs = AccountReceivable.objects.filter(business=business).select_related('client', 'project', 'sale', 'invoice').order_by('-created_at')
+    if client_id:
+        credits_qs = credits_qs.filter(client_id=client_id)
+    if project_id:
+        credits_qs = credits_qs.filter(project_id=project_id)
+    if search_query:
+        credits_qs = credits_qs.filter(
+            models.Q(concept__icontains=search_query) |
+            models.Q(client__first_name__icontains=search_query) |
+            models.Q(client__last_name__icontains=search_query) |
+            models.Q(project__name__icontains=search_query)
+        )
+    credits_list = list(credits_qs)
+    credits_pending_total = sum((c.balance for c in credits_list if c.status in ['PENDING', 'PARTIAL']), Decimal('0.00'))
+
     return render(request, 'invoicing/payment_plans.html', {
         'business': business,
         'installments': installments,
         'plans': plans_qs,
+        'credits': credits_list,
+        'credits_pending_total': credits_pending_total,
         'clients': clients,
         'projects': projects,
         'services': services,
@@ -1367,4 +1384,129 @@ def payment_plan_delete_view(request, plan_id):
     if request.method == 'POST':
         plan.delete()
 
+    return redirect('payment_plan_list')
+
+
+@login_required
+def credit_create_view(request):
+    """Registra un nuevo Crédito / Fiado para un cliente (y opcionalmente un proyecto)."""
+    business = getattr(request, 'current_business', None) or request.user.business
+    if not business:
+        return redirect('onboarding')
+
+    if request.method == 'POST':
+        from apps.projects.models import Project
+        from apps.invoicing.services import register_credit_payment
+
+        client_id = request.POST.get('client_id')
+        client = Client.objects.filter(id=client_id, business=business).first() if client_id else None
+        if not client:
+            messages.error(request, "Debes seleccionar un cliente para registrar un crédito / fiado.")
+            next_url = request.POST.get('next')
+            return redirect(next_url or 'payment_plan_list')
+
+        project_id = request.POST.get('project_id')
+        project = Project.objects.filter(id=project_id, business=business).first() if project_id else None
+
+        concept = request.POST.get('concept', '').strip() or (
+            f"Crédito Proyecto: {project.name}" if project else "Crédito / Fiado"
+        )
+        amount_due = parse_decimal(request.POST.get('amount_due'), '0.00')
+        initial_paid = parse_decimal(request.POST.get('initial_paid'), '0.00')
+        due_date = request.POST.get('due_date') or (timezone.now().date() + timezone.timedelta(days=15))
+        payment_method = request.POST.get('payment_method', 'Efectivo')
+        notes = request.POST.get('notes', '').strip()
+
+        if amount_due <= Decimal('0.00'):
+            messages.error(request, "El monto del crédito debe ser mayor a 0.")
+            next_url = request.POST.get('next')
+            return redirect(next_url or 'payment_plan_list')
+
+        credit = AccountReceivable.objects.create(
+            business=business,
+            client=client,
+            project=project,
+            concept=concept,
+            amount_due=amount_due,
+            amount_paid=Decimal('0.00'),
+            due_date=due_date,
+            status='PENDING',
+            notes=notes,
+        )
+
+        if initial_paid > Decimal('0.00'):
+            register_credit_payment(
+                credit=credit,
+                charge_amount=min(initial_paid, amount_due),
+                payment_method=payment_method,
+                paid_date=timezone.now().date(),
+                notes="Abono inicial al registrar crédito",
+            )
+
+        messages.success(request, f"Crédito registrado para {client.full_name} por {business.currency}{amount_due:.2f}.")
+
+        next_url = request.POST.get('next')
+        if next_url:
+            return redirect(next_url)
+        if project:
+            return redirect('project_detail', project_id=project.id)
+        return redirect('payment_plan_list')
+
+    return redirect('payment_plan_list')
+
+
+@login_required
+def credit_payment_view(request, credit_id):
+    """Registra un abono o liquidación total sobre un Crédito / Fiado."""
+    business = getattr(request, 'current_business', None) or request.user.business
+    if not business:
+        return redirect('onboarding')
+
+    credit = get_object_or_404(AccountReceivable, id=credit_id, business=business)
+    next_url = request.POST.get('next')
+
+    if request.method == 'POST':
+        if credit.status == 'PAID' or credit.balance <= Decimal('0.00'):
+            return redirect(next_url or 'payment_plan_list')
+
+        from apps.invoicing.services import register_credit_payment
+        raw_amount = parse_decimal(request.POST.get('charge_amount'), str(credit.balance))
+        charge_amount = min(raw_amount, credit.balance)
+        payment_method = request.POST.get('payment_method', 'Efectivo')
+        reference = request.POST.get('reference', '').strip()
+        paid_date = request.POST.get('paid_date') or timezone.now().date()
+        notes = request.POST.get('notes', '').strip()
+
+        if charge_amount > Decimal('0.00'):
+            register_credit_payment(
+                credit=credit,
+                charge_amount=charge_amount,
+                payment_method=payment_method,
+                paid_date=paid_date,
+                reference=reference,
+                notes=notes,
+            )
+            messages.success(request, f"Abono de {business.currency}{charge_amount:.2f} registrado correctamente.")
+
+    if next_url:
+        return redirect(next_url)
+    if credit.project:
+        return redirect('project_detail', project_id=credit.project.id)
+    return redirect('payment_plan_list')
+
+
+@login_required
+def credit_delete_view(request, credit_id):
+    business = getattr(request, 'current_business', None) or request.user.business
+    if not business:
+        return redirect('onboarding')
+
+    credit = get_object_or_404(AccountReceivable, id=credit_id, business=business)
+    next_url = request.POST.get('next')
+    if request.method == 'POST':
+        credit.delete()
+        messages.success(request, "Crédito eliminado.")
+
+    if next_url:
+        return redirect(next_url)
     return redirect('payment_plan_list')

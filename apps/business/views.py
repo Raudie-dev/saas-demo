@@ -2,7 +2,6 @@ import os
 import uuid
 import datetime
 import json
-import ssl
 import urllib.request
 import urllib.parse
 from decimal import Decimal
@@ -289,7 +288,7 @@ def onboarding_view(request):
             main_branch.phone = phone or business.phone
             main_branch.save()
         else:
-            Branch.objects.create(
+            main_branch = Branch.objects.create(
                 business=business,
                 name="Sede Principal",
                 address=address or "Dirección Principal",
@@ -297,7 +296,63 @@ def onboarding_view(request):
                 is_main=True
             )
 
-        messages.success(request, f"¡Configuración de {business.name} guardada con éxito! Tu panel ya está personalizado para tu tipo de negocio.")
+        # Ensure at least one StaffMember exists for the owner so services/appointments work right away
+        default_staff = StaffMember.objects.filter(business=business).first()
+        if not default_staff:
+            default_staff = StaffMember.objects.create(
+                business=business,
+                branch=main_branch,
+                user=user,
+                first_name=user.first_name or user.username,
+                last_name=user.last_name or "",
+                email=user.email,
+                phone=phone or business.phone,
+                role_title="Especialista Principal",
+                is_active=True,
+            )
+            default_staff.branches.add(main_branch)
+
+        # Create first service if provided during onboarding
+        create_first_service = request.POST.get('create_first_service', 'on') == 'on'
+        first_service_name = request.POST.get('first_service_name', '').strip()
+        created_service = None
+        if create_first_service and first_service_name:
+            from apps.agenda.models import Service, ServiceCategory
+            from apps.core.utils import parse_decimal
+
+            try:
+                duration_val = int(request.POST.get('first_service_duration', 45) or 45)
+            except (TypeError, ValueError):
+                duration_val = 45
+            duration_val = max(5, min(duration_val, 480))
+            price_val = parse_decimal(request.POST.get('first_service_price'), '0.00')
+            desc_val = request.POST.get('first_service_description', '').strip()
+
+            category, _ = ServiceCategory.objects.get_or_create(
+                business=business,
+                name="Servicios Generales",
+            )
+            created_service = Service.objects.create(
+                business=business,
+                category=category,
+                name=first_service_name,
+                description=desc_val or None,
+                duration_minutes=duration_val,
+                price=price_val,
+                is_active=True,
+            )
+            created_service.staff_members.add(default_staff)
+
+        if created_service:
+            messages.success(
+                request,
+                f"¡Configuración de {business.name} guardada y tu primer servicio '{created_service.name}' ya está listo! Puedes crear más servicios desde Configuración → Servicios.",
+            )
+        else:
+            messages.success(
+                request,
+                f"¡Configuración de {business.name} guardada con éxito! Tu panel ya está personalizado para tu tipo de negocio.",
+            )
         return redirect('dashboard')
 
     # Available business profiles & recommended modules
@@ -1499,15 +1554,6 @@ def staff_delete_view(request, staff_id):
 # ==============================================================================
 
 GATEWAY_BASE_URL = getattr(settings, 'WHATSAPP_GATEWAY_URL', None) or os.environ.get('WHATSAPP_GATEWAY_URL', 'http://127.0.0.1:3000').rstrip('/')
-
-# Contexto SSL sin verificación para llamadas internas (loopback HTTPS en cPanel)
-_gw_ssl_ctx = ssl.create_default_context()
-_gw_ssl_ctx.check_hostname = False
-_gw_ssl_ctx.verify_mode = ssl.CERT_NONE
-
-def _gw_urlopen(req, timeout=6):
-    """urllib.request.urlopen wrapper que omite verificación SSL para el gateway interno."""
-    return urllib.request.urlopen(req, timeout=timeout, context=_gw_ssl_ctx)
 
 def _gw_user(business):
     return str(business.id) if business else "default"

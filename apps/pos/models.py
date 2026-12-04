@@ -43,6 +43,7 @@ class CashMovement(TimeStampedModel):
 class Sale(TimeStampedModel):
     STATUS_CHOICES = [
         ('COMPLETED', 'Completada'),
+        ('CREDIT', 'Crédito / Fiado'),
         ('REFUNDED', 'Devuelta / Anulada'),
     ]
 

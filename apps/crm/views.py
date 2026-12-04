@@ -68,6 +68,8 @@ def client_list_view(request):
     from django.core.paginator import Paginator
     paginator = Paginator(clients, 10)
     page_obj = paginator.get_page(request.GET.get('page', 1))
+    for c in page_obj:
+        c.recalculate_total_spent()
 
     wa_templates = list(business.whatsapp_templates.filter(category__in=['CLIENT', 'GENERAL']).values('id', 'title', 'content', 'is_default')) if business else []
     for t in wa_templates:
@@ -223,10 +225,14 @@ def client_detail_view(request, client_id):
     if not business:
         return redirect('onboarding')
     client = get_object_or_404(Client, id=client_id, business=business)
+    client.recalculate_total_spent()
     
     appointments = client.appointments.select_related('staff', 'service').order_by('-date', '-start_time')
-    sales = client.sales.select_related('staff').order_by('-created_at')
+    sales = client.sales.filter(status='COMPLETED').select_related('staff').order_by('-created_at')
     invoices = client.invoices.order_by('-issue_date')
+    client_projects = list(client.projects.select_related('responsible', 'custom_type').prefetch_related('installments', 'credits').order_by('-created_at'))
+    client_credits = list(client.accounts_receivable.select_related('project', 'invoice', 'sale').order_by('-created_at'))
+    credit_pending_total = client.credit_pending_total
     notes = client.client_notes.all().order_by('-created_at')
     service_notes = client.service_notes.select_related('appointment').order_by('-created_at')
     
@@ -261,6 +267,9 @@ def client_detail_view(request, client_id):
         'appointments': appointments,
         'sales': sales,
         'invoices': invoices,
+        'client_projects': client_projects,
+        'client_credits': client_credits,
+        'credit_pending_total': credit_pending_total,
         'notes': notes,
         'service_notes': service_notes,
         'allow_editing_history': allow_editing_history,

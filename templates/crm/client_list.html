@@ -51,7 +51,7 @@
                         </a>
                     </div>
                 </div>
-                <a href="{% url 'client_create' %}" class="h-10 px-4 rounded-xl bg-slate-950 hover:bg-rose-900 text-white font-bold text-xs inline-flex items-center justify-center gap-2 shadow-2xs transition">
+                <a href="{% url 'client_create' %}" data-tour="create-btn" class="h-10 px-4 rounded-xl bg-slate-950 hover:bg-rose-900 text-white font-bold text-xs inline-flex items-center justify-center gap-2 shadow-2xs transition">
                     <i data-lucide="user-plus" class="w-4 h-4 text-rose-400"></i>
                     <span>Nuevo Cliente</span>
                 </a>
@@ -98,7 +98,7 @@
         
         <!-- Search Form (Full Width) -->
         <div class="w-full">
-            <form method="GET" class="w-full flex items-center gap-2">
+            <form method="GET" data-tour="filters-panel" class="w-full flex items-center gap-2">
                 {% if real_estate_filter %}
                 <input type="hidden" name="re_filter" value="{{ real_estate_filter }}">
                 {% endif %}

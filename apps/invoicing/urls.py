@@ -32,4 +32,9 @@ urlpatterns = [
     path('cobranzas/cuota/<uuid:installment_id>/cobrar/', views.payment_installment_charge_view, name='payment_installment_charge'),
     path('cobranzas/cuota/<uuid:installment_id>/eliminar/', views.payment_installment_delete_view, name='payment_installment_delete'),
     path('cobranzas/plan/<uuid:plan_id>/eliminar/', views.payment_plan_delete_view, name='payment_plan_delete'),
+
+    # Créditos / Fiados (Cuentas por Cobrar)
+    path('creditos/crear/', views.credit_create_view, name='credit_create'),
+    path('creditos/<uuid:credit_id>/abonar/', views.credit_payment_view, name='credit_payment'),
+    path('creditos/<uuid:credit_id>/eliminar/', views.credit_delete_view, name='credit_delete'),
 ]

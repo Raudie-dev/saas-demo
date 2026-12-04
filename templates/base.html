@@ -19,9 +19,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS via CDN -->
+    <script>
+        (function () {
+            if (localStorage.getItem('app_theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -122,6 +130,280 @@
         /* General fade-in utility */
         .animate-in.fade-in:not(.zoom-in-95):not(.zoom-in) {
             animation: modalBackdropFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        /* Global Dark Mode Theme */
+        html.dark {
+            color-scheme: dark;
+            background-color: #020617;
+            color: #f1f5f9;
+        }
+        html.dark body {
+            background-color: #020617 !important;
+            color: #f1f5f9 !important;
+        }
+        html.dark header {
+            background-color: #141e33 !important;
+            border-color: #334155 !important;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4) !important;
+        }
+        html.dark main {
+            background-color: #020617 !important;
+        }
+        html.dark .glass-card,
+        html.dark .bg-white,
+        html.dark [class*="bg-white/"] {
+            background-color: #0f172a !important;
+            border-color: #1e293b !important;
+        }
+        html.dark .bg-slate-50,
+        html.dark [class*="bg-slate-50/"] {
+            background-color: #162032 !important;
+        }
+        html.dark .bg-slate-100,
+        html.dark [class*="bg-slate-100/"] {
+            background-color: #1e293b !important;
+        }
+        html.dark .bg-slate-200,
+        html.dark [class*="bg-slate-200/"] {
+            background-color: #334155 !important;
+        }
+        html.dark .border-slate-100,
+        html.dark .border-slate-200,
+        html.dark .border-slate-200\/80,
+        html.dark .border-slate-200\/90,
+        html.dark .border-slate-300 {
+            border-color: #1e293b !important;
+        }
+        html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+        html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #1e293b !important;
+        }
+        html.dark .text-slate-900,
+        html.dark .text-slate-950,
+        html.dark .text-slate-800 {
+            color: #f1f5f9 !important;
+        }
+        html.dark .text-slate-700,
+        html.dark .text-slate-600 {
+            color: #cbd5e1 !important;
+        }
+        html.dark .text-slate-500,
+        html.dark .text-slate-400 {
+            color: #94a3b8 !important;
+        }
+        html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+        html.dark select,
+        html.dark textarea {
+            background-color: #020617 !important;
+            color: #f1f5f9 !important;
+            border-color: #334155 !important;
+        }
+        html.dark input::placeholder,
+        html.dark textarea::placeholder {
+            color: #64748b !important;
+        }
+        html.dark .bg-emerald-50,
+        html.dark [class*="bg-emerald-50/"],
+        html.dark .bg-emerald-100,
+        html.dark [class*="bg-emerald-100/"] {
+            background-color: rgba(6, 78, 59, 0.35) !important;
+            border-color: rgba(16, 185, 129, 0.35) !important;
+        }
+        html.dark .border-emerald-200,
+        html.dark .border-emerald-300 {
+            border-color: rgba(16, 185, 129, 0.35) !important;
+        }
+        html.dark .text-emerald-900,
+        html.dark .text-emerald-800,
+        html.dark .text-emerald-700 {
+            color: #6ee7b7 !important;
+        }
+        html.dark .bg-rose-50,
+        html.dark [class*="bg-rose-50/"],
+        html.dark .bg-rose-100,
+        html.dark [class*="bg-rose-100/"],
+        html.dark .bg-brand-50,
+        html.dark [class*="bg-brand-50/"],
+        html.dark .bg-pink-50,
+        html.dark [class*="bg-pink-50/"] {
+            background-color: rgba(136, 19, 55, 0.32) !important;
+            border-color: rgba(244, 63, 94, 0.35) !important;
+        }
+        html.dark .border-rose-200,
+        html.dark .border-rose-300 {
+            border-color: rgba(244, 63, 94, 0.35) !important;
+        }
+        html.dark .text-rose-950,
+        html.dark .text-rose-900,
+        html.dark .text-rose-800 {
+            color: #fda4af !important;
+        }
+        html.dark .bg-amber-50,
+        html.dark [class*="bg-amber-50/"],
+        html.dark .bg-amber-100,
+        html.dark [class*="bg-amber-100/"] {
+            background-color: rgba(120, 53, 15, 0.35) !important;
+            border-color: rgba(245, 158, 11, 0.35) !important;
+        }
+        html.dark .border-amber-200,
+        html.dark .border-amber-300 {
+            border-color: rgba(245, 158, 11, 0.35) !important;
+        }
+        html.dark .text-amber-950,
+        html.dark .text-amber-900,
+        html.dark .text-amber-800,
+        html.dark .text-amber-700 {
+            color: #fcd34d !important;
+        }
+        html.dark .bg-blue-50,
+        html.dark [class*="bg-blue-50/"],
+        html.dark .bg-blue-100,
+        html.dark [class*="bg-blue-100/"] {
+            background-color: rgba(30, 58, 138, 0.35) !important;
+            border-color: rgba(59, 130, 246, 0.35) !important;
+        }
+        html.dark .text-blue-900,
+        html.dark .text-blue-800,
+        html.dark .text-blue-700 {
+            color: #93c5fd !important;
+        }
+        html.dark .bg-purple-50,
+        html.dark [class*="bg-purple-50/"],
+        html.dark .bg-purple-100,
+        html.dark [class*="bg-purple-100/"] {
+            background-color: rgba(88, 28, 135, 0.35) !important;
+            border-color: rgba(168, 85, 247, 0.35) !important;
+        }
+        html.dark .text-purple-900,
+        html.dark .text-purple-800,
+        html.dark .text-purple-700 {
+            color: #d8b4fe !important;
+        }
+        html.dark .bg-indigo-50,
+        html.dark [class*="bg-indigo-50/"],
+        html.dark .bg-indigo-100,
+        html.dark [class*="bg-indigo-100/"] {
+            background-color: rgba(49, 46, 129, 0.35) !important;
+            border-color: rgba(99, 102, 241, 0.35) !important;
+        }
+        html.dark .text-indigo-900,
+        html.dark .text-indigo-800,
+        html.dark .text-indigo-700 {
+            color: #a5b4fc !important;
+        }
+        html.dark .text-brand-900,
+        html.dark .text-brand-800,
+        html.dark .text-brand-700 {
+            color: #fda4af !important;
+        }
+        /* Override light gradient cards (e.g. from-rose-50 via-pink-50/40 to-rose-100/60, from-slate-50, via-white, to-white) */
+        html.dark [class*="from-rose-50"],
+        html.dark [class*="from-slate-50"],
+        html.dark [class*="from-slate-100"],
+        html.dark [class*="from-slate-200"],
+        html.dark [class*="from-emerald-50"],
+        html.dark [class*="from-purple-50"],
+        html.dark [class*="from-amber-50"],
+        html.dark [class*="from-blue-50"],
+        html.dark [class*="from-indigo-50"],
+        html.dark [class*="via-white"],
+        html.dark [class*="via-slate-100"],
+        html.dark [class*="to-white"],
+        html.dark [class*="to-slate-200"] {
+            background-image: none !important;
+            background-color: #0f172a !important;
+            border-color: #1e293b !important;
+        }
+        html.dark [class*="from-rose-50"] {
+            background-color: rgba(136, 19, 55, 0.22) !important;
+            border-color: rgba(244, 63, 94, 0.3) !important;
+        }
+        html.dark [class*="from-emerald-50"] {
+            background-color: rgba(6, 78, 59, 0.25) !important;
+            border-color: rgba(16, 185, 129, 0.3) !important;
+        }
+        html.dark .bg-gradient-to-r[class*="from-white"][class*="to-transparent"] {
+            background-color: transparent !important;
+            background-image: linear-gradient(to right, #0f172a, rgba(15, 23, 42, 0)) !important;
+        }
+        html.dark .bg-gradient-to-l[class*="from-white"][class*="to-transparent"] {
+            background-color: transparent !important;
+            background-image: linear-gradient(to left, #0f172a, rgba(15, 23, 42, 0)) !important;
+        }
+        html.dark .bg-white\/80,
+        html.dark .bg-white\/90 {
+            background-color: rgba(15, 23, 42, 0.9) !important;
+        }
+        html.dark [class*="hover:bg-slate-50"]:hover,
+        html.dark [class*="hover:bg-slate-100"]:hover,
+        html.dark [class*="hover:bg-rose-50"]:hover,
+        html.dark [class*="hover:bg-white"]:hover {
+            background-color: #1e293b !important;
+        }
+        html.dark button.bg-slate-900,
+        html.dark a.bg-slate-900,
+        html.dark button.bg-slate-950,
+        html.dark a.bg-slate-950 {
+            background-color: #1e293b !important;
+            border: 1px solid #334155 !important;
+            color: #f8fafc !important;
+        }
+        html.dark button.bg-slate-900:hover,
+        html.dark a.bg-slate-900:hover,
+        html.dark button.bg-slate-950:hover,
+        html.dark a.bg-slate-950:hover {
+            background-color: #334155 !important;
+        }
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+        /* FullCalendar Dark Mode (Agenda & Cobranzas) */
+        html.dark .fc {
+            --fc-border-color: #1e293b;
+            --fc-page-bg-color: #0f172a;
+            --fc-neutral-bg-color: #1e293b;
+            --fc-today-bg-color: rgba(136, 19, 55, 0.22);
+            --fc-list-event-hover-bg-color: #1e293b;
+            color: #e2e8f0;
+        }
+        html.dark .fc-theme-standard td,
+        html.dark .fc-theme-standard th,
+        html.dark .fc-theme-standard .fc-scrollgrid {
+            border-color: #1e293b !important;
+        }
+        html.dark .fc .fc-col-header-cell {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        html.dark .fc .fc-col-header-cell-cushion,
+        html.dark .fc .fc-daygrid-day-number {
+            color: #e2e8f0 !important;
+        }
+        html.dark .fc .fc-timegrid-axis-cushion,
+        html.dark .fc .fc-timegrid-slot-label-cushion {
+            color: #94a3b8 !important;
+        }
+        html.dark .fc .fc-day-today {
+            background-color: rgba(136, 19, 55, 0.2) !important;
+        }
+        html.dark .fc .fc-toolbar-title {
+            background-color: #1e293b !important;
+            color: #f8fafc !important;
+            border-color: #334155 !important;
+        }
+        html.dark .fc .fc-button-primary {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+        html.dark .fc .fc-button-primary:hover {
+            background-color: #334155 !important;
+        }
+        html.dark .fc .fc-button-primary.fc-button-active {
+            background-color: #881337 !important;
+            border-color: #9f1239 !important;
+            color: #ffffff !important;
         }
     </style>
     {% block extra_head %}{% endblock %}
@@ -478,6 +760,14 @@
             <div class="border-t border-slate-800/90 my-1.5 pt-1"></div>
 
             {% if request.user.is_authenticated %}
+            <button type="button" onclick="toggleAppTheme()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-semibold text-slate-200 hover:text-white hover:bg-slate-900/90 transition text-left cursor-pointer">
+                <i data-lucide="moon" id="mobile-theme-icon" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                <span id="mobile-theme-label" class="truncate">Cambiar a Modo Oscuro</span>
+            </button>
+            <button type="button" onclick="closeMobileMenu?.(); startAppTour(true);" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-semibold text-amber-300 hover:text-white hover:bg-slate-900/90 transition text-left cursor-pointer">
+                <i data-lucide="help-circle" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                <span class="truncate">Ver Tour de Ayuda</span>
+            </button>
             <a href="{% url 'logout' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 transition">
                 <i data-lucide="log-out" class="w-4 h-4 text-rose-400 shrink-0"></i>
                 <span>Cerrar sesión</span>
@@ -574,14 +864,34 @@
                 {% endif %}
 
                 {% if modules_enabled.pos %}
-                <a href="{% url 'pos_terminal' %}" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-950 hover:bg-rose-900 text-white shadow-md transition whitespace-nowrap">
+                <a href="{% url 'pos_terminal' %}" data-tour="create-fallback" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-950 hover:bg-rose-900 text-white shadow-md transition whitespace-nowrap">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Nueva Venta POS</span>
                     <span class="sm:hidden text-[10px]">POS</span>
                 </a>
                 {% endif %}
 
+                <button type="button" id="theme-toggle-btn" onclick="toggleAppTheme()" title="Cambiar modo claro / oscuro" class="flex items-center justify-center p-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-rose-900 hover:bg-rose-50 transition border border-slate-200 cursor-pointer">
+                    <i data-lucide="moon" id="theme-icon-moon" class="w-4 h-4"></i>
+                    <i data-lucide="sun" id="theme-icon-sun" class="w-4 h-4 hidden text-amber-400"></i>
+                </button>
+
                 {% if request.user.is_authenticated %}
+                <div class="relative" id="help-menu-wrapper">
+                    <button type="button" id="help-menu-btn" onclick="document.getElementById('help-menu-dropdown').classList.toggle('hidden')" title="Ayuda y recorrido guiado" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-rose-900 hover:bg-rose-50 transition border border-slate-200 cursor-pointer">
+                        <i data-lucide="help-circle" class="w-4 h-4 text-rose-800"></i>
+                        <span class="hidden lg:inline">Ayuda</span>
+                    </button>
+                    <div id="help-menu-dropdown" class="hidden absolute right-0 top-full mt-1.5 w-56 bg-white rounded-2xl border border-slate-200 shadow-xl z-50 p-1.5 space-y-1">
+                        <div class="px-3 py-1.5 border-b border-slate-100">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Centro de Ayuda</p>
+                        </div>
+                        <button type="button" onclick="document.getElementById('help-menu-dropdown').classList.add('hidden'); startAppTour(true);" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-900 transition text-left cursor-pointer">
+                            <i data-lucide="compass" class="w-4 h-4 text-rose-700 shrink-0"></i>
+                            <span>Iniciar recorrido guiado</span>
+                        </button>
+                    </div>
+                </div>
                 <a href="{% url 'logout' %}" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-rose-700 hover:bg-rose-50 transition border border-slate-200">
                     <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                     <span>Salir</span>
@@ -906,11 +1216,229 @@
         window.addEventListener('online', updateOnlineStatus);
         window.addEventListener('offline', updateOnlineStatus);
         updateOnlineStatus();
+
+        // ============================================================
+        // MODO CLARO / MODO OSCURO
+        // ============================================================
+        function applyAppThemeUI(isDark) {
+            const moon = document.getElementById('theme-icon-moon');
+            const sun = document.getElementById('theme-icon-sun');
+            const mobileLabel = document.getElementById('mobile-theme-label');
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+            if (moon && sun) {
+                moon.classList.toggle('hidden', isDark);
+                sun.classList.toggle('hidden', !isDark);
+            }
+            if (mobileLabel) {
+                mobileLabel.textContent = isDark ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro';
+            }
+            if (metaTheme) {
+                metaTheme.setAttribute('content', isDark ? '#0f172a' : '#881337');
+            }
+        }
+
+        window.toggleAppTheme = function () {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('app_theme', isDark ? 'dark' : 'light');
+            applyAppThemeUI(isDark);
+            window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: isDark ? 'dark' : 'light' } }));
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyAppThemeUI(document.documentElement.classList.contains('dark'));
+        });
     </script>
 
     {% block extra_scripts %}{% endblock %}
 
     {% include 'includes/confirm_modal.html' %}
+
+    {% if request.user.is_authenticated %}
+    <!-- Product Tour Spotlight & Tooltip -->
+    <div id="app-tour-overlay" class="fixed inset-0 z-[9990] hidden pointer-events-auto">
+        <div id="app-tour-spotlight" class="fixed rounded-2xl transition-all duration-300 pointer-events-none" style="box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.65); border: 2px solid #fb7185;"></div>
+        <div id="app-tour-tooltip" class="fixed z-[9995] w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl border border-slate-200 shadow-2xl p-4 space-y-3 transition-all duration-300">
+            <div class="flex items-center justify-between gap-2">
+                <span id="app-tour-step-badge" class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900 text-[10px] font-extrabold uppercase tracking-wider">Paso 1 de 3</span>
+                <button type="button" onclick="finishAppTour()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg transition cursor-pointer" title="Cerrar">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div>
+                <h4 id="app-tour-title" class="text-sm font-extrabold text-slate-900 font-display"></h4>
+                <p id="app-tour-desc" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <button type="button" id="app-tour-skip-btn" onclick="finishAppTour()" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition cursor-pointer">
+                    Saltar
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="app-tour-next-btn" onclick="nextAppTourStep()" class="px-4 py-1.5 rounded-xl bg-rose-900 hover:bg-rose-950 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                        Siguiente
+                    </button>
+                    <button type="button" id="app-tour-finish-btn" onclick="finishAppTour()" class="hidden px-4 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                        Finalizar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        const TOUR_STORAGE_KEY = 'app_tour_done';
+        let activeSteps = [];
+        let currentIndex = 0;
+
+        function isVisible(el) {
+            if (!el) return false;
+            const rect = el.getBoundingClientRect();
+            const style = window.getComputedStyle(el);
+            return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+        }
+
+        function resolveTourSteps() {
+            const candidates = [
+                {
+                    getTarget: () => {
+                        const sidebar = document.getElementById('main-sidebar');
+                        if (isVisible(sidebar)) return sidebar;
+                        const mobileBar = document.getElementById('mobile-bottom-bar');
+                        if (isVisible(mobileBar)) return mobileBar;
+                        return null;
+                    },
+                    title: 'Menú Principal',
+                    desc: 'Desde aquí puedes navegar entre todos los módulos del sistema: Clientes, Proyectos, Agenda, POS, Cobranzas y Finanzas.'
+                },
+                {
+                    getTarget: () => {
+                        const primary = document.querySelector('[data-tour="create-btn"]');
+                        if (isVisible(primary)) return primary;
+                        const fallback = document.querySelector('[data-tour="create-fallback"]');
+                        if (isVisible(fallback)) return fallback;
+                        return null;
+                    },
+                    title: 'Crear Nuevo Registro',
+                    desc: 'Usa este botón de acción rápida para crear nuevos clientes, proyectos, cobros o registrar una nueva venta.'
+                },
+                {
+                    getTarget: () => {
+                        const panel = document.querySelector('[data-tour="filters-panel"]');
+                        if (isVisible(panel)) return panel;
+                        const form = document.querySelector('#filterForm, form[method="GET"]');
+                        if (isVisible(form)) return form;
+                        return null;
+                    },
+                    title: 'Panel de Filtros y Búsqueda',
+                    desc: 'Filtra por cliente, estado, tipo o período para encontrar cualquier registro al instante.'
+                }
+            ];
+
+            return candidates
+                .map(step => ({ ...step, el: step.getTarget() }))
+                .filter(step => step.el !== null);
+        }
+
+        function positionTourStep(step, index, total) {
+            const spotlight = document.getElementById('app-tour-spotlight');
+            const tooltip = document.getElementById('app-tour-tooltip');
+            const badge = document.getElementById('app-tour-step-badge');
+            const titleEl = document.getElementById('app-tour-title');
+            const descEl = document.getElementById('app-tour-desc');
+            const nextBtn = document.getElementById('app-tour-next-btn');
+            const finishBtn = document.getElementById('app-tour-finish-btn');
+
+            if (!step || !step.el || !spotlight || !tooltip) return;
+
+            step.el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+
+            const rect = step.el.getBoundingClientRect();
+            const pad = 6;
+            spotlight.style.top = Math.max(0, rect.top - pad) + 'px';
+            spotlight.style.left = Math.max(0, rect.left - pad) + 'px';
+            spotlight.style.width = (rect.width + pad * 2) + 'px';
+            spotlight.style.height = (rect.height + pad * 2) + 'px';
+
+            badge.textContent = `Paso ${index + 1} de ${total}`;
+            titleEl.textContent = step.title;
+            descEl.textContent = step.desc;
+
+            const isLast = index === total - 1;
+            nextBtn.classList.toggle('hidden', isLast);
+            finishBtn.classList.toggle('hidden', !isLast);
+
+            // Posicionar tooltip evitando salir de la pantalla
+            const tipRect = tooltip.getBoundingClientRect();
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            let top = rect.bottom + 14;
+            let left = rect.left;
+
+            if (rect.width < 280 && rect.right + 340 < vw && rect.top + tipRect.height < vh) {
+                top = Math.max(16, rect.top);
+                left = rect.right + 14;
+            } else {
+                if (top + tipRect.height > vh - 16) {
+                    top = Math.max(16, rect.top - tipRect.height - 14);
+                }
+                left = Math.min(Math.max(16, left), vw - tipRect.width - 16);
+            }
+
+            tooltip.style.top = top + 'px';
+            tooltip.style.left = left + 'px';
+        }
+
+        window.startAppTour = function (force = false) {
+            if (!force && localStorage.getItem(TOUR_STORAGE_KEY) === 'true') return;
+            activeSteps = resolveTourSteps();
+            if (!activeSteps.length) return;
+            currentIndex = 0;
+            const overlay = document.getElementById('app-tour-overlay');
+            if (!overlay) return;
+            overlay.classList.remove('hidden');
+            positionTourStep(activeSteps[currentIndex], currentIndex, activeSteps.length);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        };
+
+        window.nextAppTourStep = function () {
+            if (currentIndex + 1 < activeSteps.length) {
+                currentIndex += 1;
+                positionTourStep(activeSteps[currentIndex], currentIndex, activeSteps.length);
+            } else {
+                window.finishAppTour();
+            }
+        };
+
+        window.finishAppTour = function () {
+            localStorage.setItem(TOUR_STORAGE_KEY, 'true');
+            const overlay = document.getElementById('app-tour-overlay');
+            if (overlay) overlay.classList.add('hidden');
+        };
+
+        window.addEventListener('resize', () => {
+            const overlay = document.getElementById('app-tour-overlay');
+            if (overlay && !overlay.classList.contains('hidden') && activeSteps[currentIndex]) {
+                positionTourStep(activeSteps[currentIndex], currentIndex, activeSteps.length);
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('help-menu-wrapper');
+            const dropdown = document.getElementById('help-menu-dropdown');
+            if (wrapper && dropdown && !wrapper.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem(TOUR_STORAGE_KEY) !== 'true') {
+                setTimeout(() => window.startAppTour(false), 450);
+            }
+        });
+    })();
+    </script>
+    {% endif %}
 
 </body>
 </html>

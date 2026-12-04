@@ -1,6 +1,5 @@
 import os
 import json
-import ssl
 import urllib.request
 from django.conf import settings
 from django.shortcuts import render, redirect
@@ -34,8 +33,11 @@ def ai_dashboard_view(request):
         messages.error(request, "El módulo de Inteligencia Artificial & Automatización no está contratado en tu plan o está deshabilitado.")
         return redirect('dashboard')
 
+    from django.core.paginator import Paginator
     bot_config = get_or_create_bot_config(business)
-    logs = AIAutomationLog.objects.filter(business=business).order_by('-created_at')[:50]
+    logs_qs = AIAutomationLog.objects.filter(business=business).order_by('-created_at')
+    logs_paginator = Paginator(logs_qs, 10)
+    logs = logs_paginator.get_page(request.GET.get('log_page', 1))
     
     financial_insight = None
     whatsapp_campaigns = []
@@ -104,10 +106,7 @@ def ai_dashboard_view(request):
     try:
         url = f"{GATEWAY_BASE_URL}/status?user={business.id}"
         req = urllib.request.Request(url, headers={'User-Agent': 'Django-RauDieOS'})
-        ssl_ctx = ssl.create_default_context()
-        ssl_ctx.check_hostname = False
-        ssl_ctx.verify_mode = ssl.CERT_NONE
-        with urllib.request.urlopen(req, timeout=6, context=ssl_ctx) as resp:
+        with urllib.request.urlopen(req, timeout=6) as resp:
             data = json.loads(resp.read().decode('utf-8'))
             gw_status = {'online': True, 'status': data.get('status', 'disconnected')}
     except Exception:
@@ -118,6 +117,7 @@ def ai_dashboard_view(request):
         'bot_config': bot_config,
         'gw_status': gw_status,
         'logs': logs,
+        'logs_total': logs_paginator.count,
         'financial_insight': financial_insight,
         'whatsapp_campaigns': whatsapp_campaigns,
         'has_platform_key_access': has_platform_key_access,

@@ -124,6 +124,7 @@ class Expense(TimeStampedModel):
     business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="expenses")
     category = models.ForeignKey(ExpenseCategory, on_delete=models.SET_NULL, null=True, blank=True, related_name="expenses")
     supplier = models.ForeignKey(Supplier, on_delete=models.SET_NULL, null=True, blank=True, related_name="expenses")
+    project = models.ForeignKey('projects.Project', on_delete=models.SET_NULL, null=True, blank=True, related_name="expenses", verbose_name="Proyecto Vinculado")
     concept = models.CharField(max_length=200, verbose_name="Concepto del Gasto")
     amount = models.DecimalField(max_digits=12, decimal_places=2, verbose_name="Monto")
     issue_date = models.DateField(verbose_name="Fecha de Comprobante")
@@ -139,21 +140,42 @@ class Expense(TimeStampedModel):
         return f"Gasto: {self.concept} - ${self.amount} ({self.get_status_display()})"
 
 class AccountReceivable(TimeStampedModel):
+    STATUS_CHOICES = [
+        ('PENDING', 'Pendiente'),
+        ('PARTIAL', 'Abono Parcial'),
+        ('PAID', 'Pagado / Liquidado'),
+        ('CANCELLED', 'Anulado'),
+    ]
+
     business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="accounts_receivable")
     client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="accounts_receivable")
+    project = models.ForeignKey('projects.Project', on_delete=models.SET_NULL, null=True, blank=True, related_name="credits", verbose_name="Proyecto Vinculado")
     invoice = models.ForeignKey(Invoice, on_delete=models.SET_NULL, null=True, blank=True)
     sale = models.ForeignKey(Sale, on_delete=models.SET_NULL, null=True, blank=True)
-    amount_due = models.DecimalField(max_digits=12, decimal_places=2)
-    amount_paid = models.DecimalField(max_digits=12, decimal_places=2, default=0.00)
-    due_date = models.DateField()
-    status = models.CharField(max_length=20, default='PENDING')
+    concept = models.CharField(max_length=255, default="Crédito / Fiado", verbose_name="Concepto")
+    amount_due = models.DecimalField(max_digits=12, decimal_places=2, verbose_name="Monto Total")
+    amount_paid = models.DecimalField(max_digits=12, decimal_places=2, default=0.00, verbose_name="Monto Abonado")
+    due_date = models.DateField(verbose_name="Fecha Límite de Pago")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='PENDING')
+    notes = models.TextField(blank=True, null=True, verbose_name="Notas")
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = "Crédito / Cuenta por Cobrar"
+        verbose_name_plural = "Créditos / Cuentas por Cobrar"
 
     @property
     def balance(self):
-        return self.amount_due - self.amount_paid
+        from decimal import Decimal
+        return max(Decimal('0.00'), (self.amount_due or Decimal('0.00')) - (self.amount_paid or Decimal('0.00')))
+
+    @property
+    def is_overdue(self):
+        from django.utils import timezone
+        return self.status in ['PENDING', 'PARTIAL'] and self.due_date and self.due_date < timezone.now().date()
 
     def __str__(self):
-        return f"Cuenta por Cobrar: {self.client.full_name} - Pendiente: ${self.balance}"
+        return f"Crédito: {self.client.full_name} - Pendiente: ${self.balance}"
 
 class CreditNote(TimeStampedModel):
     business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="credit_notes")

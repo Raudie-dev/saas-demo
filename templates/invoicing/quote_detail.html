@@ -18,22 +18,32 @@
             print-color-adjust: exact !important;
             box-sizing: border-box !important;
         }
-        html, body {
+        html, body, html.dark, html.dark body {
             background: #ffffff !important;
+            background-color: #ffffff !important;
             color: #0f172a !important;
             margin: 0 !important;
             padding: 0 !important;
+            height: auto !important;
+            min-height: 0 !important;
             overflow: visible !important;
             width: 100% !important;
+            display: block !important;
         }
         aside, header, #actionToolbar, #mobile-nav, #pwa-offline-banner, nav, #mobile-bottom-bar, #mobile-floating-menu, #mobile-menu-backdrop, .no-print {
             display: none !important;
         }
-        main {
+        main, html.dark main, div.flex-1 {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
             padding: 0 !important;
             margin: 0 auto !important;
             width: 100% !important;
             max-width: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            overflow: visible !important;
+            display: block !important;
         }
         .max-w-4xl {
             max-width: 100% !important;
@@ -42,18 +52,30 @@
             padding: 0 !important;
         }
         #printableQuote {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
             border: none !important;
             box-shadow: none !important;
             border-radius: 0 !important;
-            padding: 0 !important;
+            padding: 18px 0 0 0 !important;
             margin: 0 auto !important;
             width: 100% !important;
             max-width: 100% !important;
             box-sizing: border-box !important;
             overflow: visible !important;
         }
-        #printableQuote img, img {
+        #printableQuote img:not(.quote-company-logo), img:not(.quote-company-logo) {
             display: none !important;
+        }
+        #printableQuote img.quote-company-logo {
+            display: block !important;
+            max-height: 56px !important;
+            width: auto !important;
+        }
+        html.dark, html.dark body, html.dark main {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            color: #0f172a !important;
         }
         .overflow-x-auto {
             overflow: visible !important;
@@ -97,6 +119,76 @@
             border: 1px solid #e2e8f0 !important;
             border-radius: 8px !important;
         }
+    }
+
+    /* Mantener la hoja de cotización siempre en blanco y legible incluso en modo oscuro */
+    html.dark #printableQuote {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #e2e8f0 !important;
+    }
+    html.dark #printableQuote .text-slate-900,
+    html.dark #printableQuote .text-slate-800 {
+        color: #0f172a !important;
+    }
+    html.dark #printableQuote .text-slate-700,
+    html.dark #printableQuote .text-slate-600 {
+        color: #334155 !important;
+    }
+    html.dark #printableQuote .text-slate-500,
+    html.dark #printableQuote .text-slate-400 {
+        color: #64748b !important;
+    }
+    html.dark #printableQuote .text-rose-950,
+    html.dark #printableQuote .text-rose-900,
+    html.dark #printableQuote .text-rose-800 {
+        color: #881337 !important;
+    }
+    html.dark #printableQuote .text-emerald-800 {
+        color: #065f46 !important;
+    }
+    html.dark #printableQuote .text-blue-800 {
+        color: #1e40af !important;
+    }
+    html.dark #printableQuote [class*="bg-slate-50"],
+    html.dark #printableQuote .quote-client-card {
+        background-color: #f8fafc !important;
+        background-image: none !important;
+        border-color: #e2e8f0 !important;
+    }
+    html.dark #printableQuote .bg-slate-100 {
+        background-color: #f1f5f9 !important;
+    }
+    html.dark #printableQuote .bg-white {
+        background-color: #ffffff !important;
+    }
+    html.dark #printableQuote .bg-rose-50 {
+        background-color: #fff1f2 !important;
+        border-color: #fecdd3 !important;
+    }
+    html.dark #printableQuote .bg-emerald-50 {
+        background-color: #ecfdf5 !important;
+        border-color: #a7f3d0 !important;
+    }
+    html.dark #printableQuote .bg-blue-50 {
+        background-color: #eff6ff !important;
+        border-color: #bfdbfe !important;
+    }
+    html.dark #printableQuote .border-slate-100,
+    html.dark #printableQuote .border-slate-200,
+    html.dark #printableQuote [class*="border-slate-200/"] {
+        border-color: #e2e8f0 !important;
+    }
+    html.dark #printableQuote .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+        border-color: #f1f5f9 !important;
+    }
+    html.dark #printableQuote .quote-table thead th,
+    html.dark #printableQuote .quote-table thead {
+        background-color: #0f172a !important;
+        color: #ffffff !important;
+    }
+    html.dark #printableQuote .text-white {
+        color: #ffffff !important;
     }
 </style>
 {% endblock %}
@@ -398,6 +490,11 @@
             
             <!-- Left: Company Identity & Issuer Information -->
             <div class="space-y-3 max-w-sm">
+                {% if business.logo_url %}
+                <div class="mb-1">
+                    <img src="{{ business.logo_url.url }}" alt="{{ business.name }}" class="quote-company-logo h-14 w-auto max-w-[180px] object-contain">
+                </div>
+                {% endif %}
                 <div class="space-y-0.5">
                     <h1 class="text-2xl font-black text-slate-900 tracking-tight font-display leading-none">{{ business.name }}</h1>
                     <span class="text-[10px] font-bold text-rose-900 uppercase tracking-widest block">Emisor Comercial</span>
@@ -445,14 +542,14 @@
                     #{{ quote.quote_number }}
                 </h2>
 
-                <div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-2.5 text-xs text-slate-600 space-y-1 inline-block text-left sm:text-right min-w-[200px]">
+                <div class="quote-date-box bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs space-y-1 inline-block text-left sm:text-right min-w-[200px]" style="background-color: #f8fafc !important; border-color: #cbd5e1 !important; opacity: 1 !important;">
                     <div class="flex justify-between gap-4">
-                        <span class="font-bold text-slate-500">Fecha Emisión:</span>
-                        <strong class="text-slate-900">{{ quote.date|date:"d/m/Y" }}</strong>
+                        <span class="font-bold" style="color: #475569 !important;">Fecha Emisión:</span>
+                        <strong class="font-extrabold" style="color: #0f172a !important;">{{ quote.date|date:"d/m/Y" }}</strong>
                     </div>
                     <div class="flex justify-between gap-4">
-                        <span class="font-bold text-slate-500">Válido Hasta:</span>
-                        <strong class="text-rose-900 font-extrabold">{{ quote.valid_until|date:"d/m/Y" }}</strong>
+                        <span class="font-bold" style="color: #475569 !important;">Válido Hasta:</span>
+                        <strong class="font-extrabold" style="color: #881337 !important;">{{ quote.valid_until|date:"d/m/Y" }}</strong>
                     </div>
                 </div>
             </div>

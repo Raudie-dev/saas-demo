@@ -21,9 +21,13 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0 flex-wrap">
-                <button type="button" onclick="openDirectChargeModal()" class="flex-1 sm:flex-none h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer">
+                <button type="button" onclick="openDirectChargeModal()" data-tour="create-btn" class="flex-1 sm:flex-none h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer">
                     <i data-lucide="zap" class="w-3.5 h-3.5"></i>
                     <span>+ Cobro Directo</span>
+                </button>
+                <button type="button" onclick="document.getElementById('newCreditModal').classList.remove('hidden')" class="flex-1 sm:flex-none h-9 px-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer">
+                    <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+                    <span>+ Crédito / Fiado</span>
                 </button>
                 <button type="button" onclick="openNewPlanModal()" class="flex-1 sm:flex-none h-9 px-3.5 rounded-xl bg-slate-950 hover:bg-rose-900 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer">
                     <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-rose-400"></i>
@@ -96,7 +100,7 @@
         </div>
 
         <!-- Filter Form Row (Organized 12-Column Responsive Grid) -->
-        <form method="GET" action="{% url 'payment_plan_list' %}" id="paymentPlanFilterForm" class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
+        <form method="GET" action="{% url 'payment_plan_list' %}" id="paymentPlanFilterForm" data-tour="filters-panel" class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
             {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
 
             <!-- 1. Búsqueda por texto (4 cols en lg) -->
@@ -414,6 +418,135 @@
         </div>
     </div>
 
+    <!-- Sección de Créditos / Fiados (Cuentas por Cobrar) -->
+    <div class="glass-card bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+                <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                    <i data-lucide="receipt" class="w-5 h-5 text-amber-600"></i>
+                    <span>Créditos & Fiados ({{ credits|length }})</span>
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">Saldo pendiente por créditos otorgados en POS, proyectos o cobros directos: <strong class="text-amber-700">{{ business.currency }}{{ credits_pending_total|floatformat:2 }}</strong></p>
+            </div>
+            <button type="button" onclick="document.getElementById('newCreditModal').classList.remove('hidden')" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                <span>Registrar Crédito / Fiado</span>
+            </button>
+        </div>
+
+        {% if credits %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                        <th class="py-2.5 px-3">Cliente</th>
+                        <th class="py-2.5 px-3">Concepto / Proyecto</th>
+                        <th class="py-2.5 px-3">Vencimiento</th>
+                        <th class="py-2.5 px-3 text-right">Total</th>
+                        <th class="py-2.5 px-3 text-right">Abonado</th>
+                        <th class="py-2.5 px-3 text-right">Pendiente</th>
+                        <th class="py-2.5 px-3 text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for cred in credits %}
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="py-3 px-3 font-bold text-slate-900">
+                            <a href="{% url 'client_detail' cred.client.id %}" class="hover:text-rose-800">{{ cred.client.full_name }}</a>
+                        </td>
+                        <td class="py-3 px-3">
+                            <span class="font-semibold text-slate-800 block">{{ cred.concept }}</span>
+                            {% if cred.project %}
+                            <a href="{% url 'project_detail' cred.project.id %}" class="text-[11px] text-rose-800 font-bold hover:underline">Proyecto: {{ cred.project.name }}</a>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-3 text-slate-600">{{ cred.due_date|date:"d/m/Y" }}</td>
+                        <td class="py-3 px-3 text-right font-bold text-slate-800">{{ business.currency }}{{ cred.amount_due|floatformat:2 }}</td>
+                        <td class="py-3 px-3 text-right font-bold text-emerald-700">{{ business.currency }}{{ cred.amount_paid|floatformat:2 }}</td>
+                        <td class="py-3 px-3 text-right font-black {% if cred.balance > 0 %}text-rose-700{% else %}text-emerald-700{% endif %}">
+                            {% if cred.status == 'PAID' %}Liquidado{% else %}{{ business.currency }}{{ cred.balance|floatformat:2 }}{% endif %}
+                        </td>
+                        <td class="py-3 px-3 text-right">
+                            <div class="inline-flex items-center gap-1.5">
+                                {% if cred.status != 'PAID' %}
+                                <form method="POST" action="{% url 'credit_payment' cred.id %}" class="inline-flex items-center gap-1">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{% url 'payment_plan_list' %}">
+                                    <input type="number" step="0.01" min="0.01" max="{{ cred.balance }}" name="charge_amount" value="{{ cred.balance }}" class="w-20 px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-bold">
+                                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px] cursor-pointer">Abonar</button>
+                                </form>
+                                {% endif %}
+                                <form method="POST" action="{% url 'credit_delete' cred.id %}" onsubmit="return confirm('¿Eliminar este crédito?');" class="inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{% url 'payment_plan_list' %}">
+                                    <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-700 hover:bg-rose-50 cursor-pointer" title="Eliminar"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-xs text-slate-400 italic p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200">No hay créditos o fiados registrados todavía.</p>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- MODAL NUEVO CRÉDITO / FIADO -->
+<div id="newCreditModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden flex items-center justify-center p-4" onclick="if(event.target === this) this.classList.add('hidden')">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md p-6 space-y-4" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="font-extrabold text-slate-900 text-base">Registrar Nuevo Crédito / Fiado</h3>
+            <button type="button" onclick="document.getElementById('newCreditModal').classList.add('hidden')" class="p-1.5 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form method="POST" action="{% url 'credit_create' %}" class="space-y-3 text-xs">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'payment_plan_list' %}">
+            <div>
+                <label class="font-bold text-slate-700 block mb-1">Cliente *</label>
+                <select name="client_id" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                    <option value="">-- Seleccionar Cliente --</option>
+                    {% for cl in clients %}
+                    <option value="{{ cl.id }}">{{ cl.full_name }} ({{ cl.phone }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="font-bold text-slate-700 block mb-1">Proyecto Vinculado (Opcional)</label>
+                <select name="project_id" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                    <option value="">-- Ninguno --</option>
+                    {% for pr in projects %}
+                    <option value="{{ pr.id }}">{{ pr.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="font-bold text-slate-700 block mb-1">Concepto *</label>
+                <input type="text" name="concept" required placeholder="Ej: Saldo pendiente / Compra a crédito" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Monto Total ({{ business.currency }})</label>
+                    <input type="number" step="0.01" min="0.01" name="amount_due" required class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold">
+                </div>
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Abono Inicial</label>
+                    <input type="number" step="0.01" min="0" name="initial_paid" value="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                </div>
+            </div>
+            <div>
+                <label class="font-bold text-slate-700 block mb-1">Fecha Límite de Pago</label>
+                <input type="date" name="due_date" required class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="document.getElementById('newCreditModal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-200 font-bold text-slate-600">Cancelar</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer">Guardar Crédito</button>
+            </div>
+        </form>
+    </div>
 </div>
 
 <!-- ============================================================== -->

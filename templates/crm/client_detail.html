@@ -124,18 +124,22 @@
             </div>
         </div>
         {% else %}
-        <div class="grid grid-cols-3 gap-3 sm:gap-4 pt-5 border-t border-slate-100">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-5 border-t border-slate-100">
+            <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+                <span class="text-[10px] text-emerald-700 font-bold uppercase tracking-wider block">Total Gastado</span>
+                <span class="text-base sm:text-xl font-black text-emerald-900 font-display block truncate mt-0.5">{{ business.currency }}{{ client.total_spent|floatformat:2 }}</span>
+            </div>
+            <div class="p-3.5 rounded-2xl {% if credit_pending_total > 0 %}bg-amber-50/80 border-amber-200{% else %}bg-slate-50 border-slate-200/80{% endif %} border">
+                <span class="text-[10px] {% if credit_pending_total > 0 %}text-amber-700{% else %}text-slate-500{% endif %} font-bold uppercase tracking-wider block">Crédito / Pendiente</span>
+                <span class="text-base sm:text-xl font-black {% if credit_pending_total > 0 %}text-amber-900{% else %}text-slate-900{% endif %} font-display block truncate mt-0.5">{{ business.currency }}{{ credit_pending_total|floatformat:2 }}</span>
+            </div>
             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Total Gastado</span>
-                <span class="text-base sm:text-xl font-black text-brand-900 font-display block truncate mt-0.5">{{ business.currency }}{{ client.total_spent|floatformat:2 }}</span>
+                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Proyectos</span>
+                <span class="text-base sm:text-xl font-black text-slate-900 font-display block mt-0.5">{{ client_projects|length }}</span>
             </div>
             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
                 <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Citas</span>
                 <span class="text-base sm:text-xl font-black text-slate-900 font-display block mt-0.5">{{ appointments|length }}</span>
-            </div>
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Anotaciones</span>
-                <span class="text-base sm:text-xl font-black text-slate-900 font-display block mt-0.5">{{ service_notes|length }}</span>
             </div>
         </div>
         {% endif %}
@@ -179,27 +183,39 @@
             <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 text-[10px] font-bold shrink-0">{{ sales|length }}</span>
         </button>
         {% else %}
-        <button onclick="switchClientTab('notes')" id="client-tab-notes" class="client-tab-btn active flex-1 justify-center shrink-0 whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 border border-transparent transition flex items-center gap-2 cursor-pointer">
+        <button onclick="switchClientTab('notes')" id="client-tab-notes" class="client-tab-btn active flex-1 justify-center shrink-0 whitespace-nowrap px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 border border-transparent transition flex items-center gap-1.5 cursor-pointer">
             <i data-lucide="file-text" class="w-4 h-4 text-brand-700 shrink-0"></i>
-            <span>Anotaciones por Servicio</span>
+            <span>Anotaciones</span>
             <span class="px-2 py-0.5 rounded-full bg-rose-100 text-brand-900 text-[10px] font-bold shrink-0">{{ service_notes|length }}</span>
         </button>
 
-        <button onclick="switchClientTab('appointments')" id="client-tab-appointments" class="client-tab-btn flex-1 justify-center shrink-0 whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 border border-transparent transition flex items-center gap-2 cursor-pointer">
+        <button onclick="switchClientTab('appointments')" id="client-tab-appointments" class="client-tab-btn flex-1 justify-center shrink-0 whitespace-nowrap px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 border border-transparent transition flex items-center gap-1.5 cursor-pointer">
             <i data-lucide="calendar" class="w-4 h-4 text-brand-700 shrink-0"></i>
-            <span>Historial de Citas & Servicios</span>
+            <span>Citas & Servicios</span>
             <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 text-[10px] font-bold shrink-0">{{ appointments|length }}</span>
         </button>
 
-        <button onclick="switchClientTab('sales')" id="client-tab-sales" class="client-tab-btn flex-1 justify-center shrink-0 whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 border border-transparent transition flex items-center gap-2 cursor-pointer">
+        <button onclick="switchClientTab('sales')" id="client-tab-sales" class="client-tab-btn flex-1 justify-center shrink-0 whitespace-nowrap px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 border border-transparent transition flex items-center gap-1.5 cursor-pointer">
             <i data-lucide="shopping-bag" class="w-4 h-4 text-brand-700 shrink-0"></i>
-            <span>Ventas POS & Facturación</span>
+            <span>Ventas & Facturación</span>
             <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 text-[10px] font-bold shrink-0">{{ sales|length }}</span>
         </button>
 
-        <button onclick="switchClientTab('prefs')" id="client-tab-prefs" class="client-tab-btn flex-1 justify-center shrink-0 whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 border border-transparent transition flex items-center gap-2 cursor-pointer">
+        <button onclick="switchClientTab('projects')" id="client-tab-projects" class="client-tab-btn flex-1 justify-center shrink-0 whitespace-nowrap px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 border border-transparent transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="folder-kanban" class="w-4 h-4 text-rose-800 shrink-0"></i>
+            <span>Proyectos</span>
+            <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 text-[10px] font-bold shrink-0">{{ client_projects|length }}</span>
+        </button>
+
+        <button onclick="switchClientTab('credits')" id="client-tab-credits" class="client-tab-btn flex-1 justify-center shrink-0 whitespace-nowrap px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 border border-transparent transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="receipt" class="w-4 h-4 text-amber-600 shrink-0"></i>
+            <span>Créditos / Fiados</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold shrink-0">{{ client_credits|length }}</span>
+        </button>
+
+        <button onclick="switchClientTab('prefs')" id="client-tab-prefs" class="client-tab-btn flex-1 justify-center shrink-0 whitespace-nowrap px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 border border-transparent transition flex items-center gap-1.5 cursor-pointer">
             <i data-lucide="bookmark" class="w-4 h-4 text-amber-600 shrink-0"></i>
-            <span>Notas & Preferencias Generales</span>
+            <span>Notas & Preferencias</span>
         </button>
         {% endif %}
     </div>
@@ -794,6 +810,135 @@
         </div>
     </div>
 
+    <!-- TAB CONTENT: Proyectos del Cliente -->
+    <div id="client-content-projects" class="client-content hidden bg-white p-5 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+                <h3 class="font-bold text-slate-900 text-base sm:text-lg font-display flex items-center gap-2">
+                    <i data-lucide="folder-kanban" class="w-5 h-5 text-rose-800 shrink-0"></i>
+                    <span>Proyectos & Gasto por Proyecto</span>
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">Resumen financiero de cada proyecto contratado por {{ client.full_name }}</p>
+            </div>
+            <a href="{% url 'project_create' %}?client_id={{ client.id }}" class="px-3.5 py-2 rounded-xl bg-rose-900 hover:bg-rose-950 text-white text-xs font-bold transition inline-flex items-center gap-1.5 shrink-0">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nuevo Proyecto
+            </a>
+        </div>
+
+        <div class="space-y-3">
+            {% for proj in client_projects %}
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs sm:text-sm">
+                <div class="space-y-1 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <a href="{% url 'project_detail' proj.id %}" class="font-extrabold text-slate-900 hover:text-rose-800 transition">{{ proj.name }}</a>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/80 text-slate-700">{{ proj.get_status_display }}</span>
+                    </div>
+                    <p class="text-xs text-slate-500">Presupuesto: {{ business.currency }}{{ proj.budget|floatformat:2 }} • Avance: {{ proj.progress_percent }}%</p>
+                </div>
+                <div class="flex items-center gap-4 shrink-0">
+                    <div class="text-right">
+                        <span class="text-[10px] font-bold text-emerald-700 uppercase block">Gastado / Cobrado</span>
+                        <span class="font-black text-emerald-900 text-base font-display">{{ business.currency }}{{ proj.total_collected|floatformat:2 }}</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] font-bold text-amber-700 uppercase block">Pendiente</span>
+                        <span class="font-black text-amber-800 text-base font-display">{{ business.currency }}{{ proj.total_pending|floatformat:2 }}</span>
+                    </div>
+                    <a href="{% url 'project_detail' proj.id %}" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 font-bold text-xs transition">Abrir</a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-2">
+                <i data-lucide="folder-kanban" class="w-10 h-10 text-slate-300 mx-auto"></i>
+                <p class="text-xs sm:text-sm text-slate-500 font-medium">Este cliente no tiene proyectos vinculados.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- TAB CONTENT: Créditos / Fiados del Cliente -->
+    <div id="client-content-credits" class="client-content hidden bg-white p-5 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+                <h3 class="font-bold text-slate-900 text-base sm:text-lg font-display flex items-center gap-2">
+                    <i data-lucide="receipt" class="w-5 h-5 text-amber-600 shrink-0"></i>
+                    <span>Créditos & Fiados</span>
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">Deudas pendientes, abonos parciales y liquidaciones del cliente</p>
+            </div>
+            <button type="button" onclick="document.getElementById('newClientCreditForm').classList.toggle('hidden')" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Registrar Crédito / Fiado
+            </button>
+        </div>
+
+        <form id="newClientCreditForm" method="POST" action="{% url 'credit_create' %}" class="hidden p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3 text-xs">
+            {% csrf_token %}
+            <input type="hidden" name="client_id" value="{{ client.id }}">
+            <input type="hidden" name="next" value="{% url 'client_detail' client.id %}">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                    <label class="font-bold text-amber-950 block mb-1">Concepto</label>
+                    <input type="text" name="concept" required placeholder="Ej: Compra fiada / Saldo proyecto" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white">
+                </div>
+                <div>
+                    <label class="font-bold text-amber-950 block mb-1">Proyecto (Opcional)</label>
+                    <select name="project_id" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white">
+                        <option value="">-- Ninguno --</option>
+                        {% for proj in client_projects %}
+                        <option value="{{ proj.id }}">{{ proj.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="font-bold text-amber-950 block mb-1">Monto Total ({{ business.currency }})</label>
+                    <input type="number" step="0.01" min="0.01" name="amount_due" required class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-bold">
+                </div>
+                <div>
+                    <label class="font-bold text-amber-950 block mb-1">Fecha Límite</label>
+                    <input type="date" name="due_date" required class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="document.getElementById('newClientCreditForm').classList.add('hidden')" class="px-3 py-1.5 text-slate-600 font-bold">Cancelar</button>
+                <button type="submit" class="px-4 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold cursor-pointer">Guardar Crédito</button>
+            </div>
+        </form>
+
+        <div class="space-y-3">
+            {% for cred in client_credits %}
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
+                <div class="space-y-0.5 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-extrabold text-slate-900">{{ cred.concept }}</span>
+                        {% if cred.project %}
+                        <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 text-[10px] font-bold">{{ cred.project.name }}</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-xs text-slate-500">Vence: {{ cred.due_date|date:"d/m/Y" }} • Abonado: {{ business.currency }}{{ cred.amount_paid|floatformat:2 }} / {{ business.currency }}{{ cred.amount_due|floatformat:2 }}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    {% if cred.status == 'PAID' %}
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">Liquidado</span>
+                    {% else %}
+                    <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-bold text-xs">Debe {{ business.currency }}{{ cred.balance|floatformat:2 }}</span>
+                    <form method="POST" action="{% url 'credit_payment' cred.id %}" class="inline-flex items-center gap-1.5">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{% url 'client_detail' client.id %}">
+                        <input type="number" step="0.01" min="0.01" max="{{ cred.balance }}" name="charge_amount" value="{{ cred.balance }}" class="w-24 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold">
+                        <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs cursor-pointer">Abonar</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-2">
+                <i data-lucide="receipt" class="w-10 h-10 text-slate-300 mx-auto"></i>
+                <p class="text-xs sm:text-sm text-slate-500 font-medium">No hay créditos o fiados registrados para este cliente.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
     {% if is_real_estate or owned_properties.exists %}
     <!-- TAB CONTENT 5: Propiedades en Cartera (Cliente Propietario / Vendedor) -->
     <div id="client-content-properties" class="client-content hidden bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
@@ -987,6 +1132,11 @@
         background-color: #fff1f2;
         color: #881337;
         border-color: #fecdd3;
+    }
+    html.dark .client-tab-btn.active {
+        background-color: rgba(136, 19, 55, 0.35) !important;
+        color: #fda4af !important;
+        border-color: rgba(244, 63, 94, 0.45) !important;
     }
     .no-scrollbar::-webkit-scrollbar {
         display: none;

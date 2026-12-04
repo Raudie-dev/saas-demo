@@ -104,7 +104,7 @@ def project_list_view(request):
     search_query = request.GET.get('q', '').strip()
     view_mode = request.GET.get('view', 'kanban').strip()
 
-    projects_qs = Project.objects.filter(business=business).select_related('client', 'responsible', 'custom_type').prefetch_related('tasks')
+    projects_qs = Project.objects.filter(business=business).select_related('client', 'responsible', 'custom_type').prefetch_related('tasks', 'installments', 'credits')
 
     if type_filter:
         projects_qs = projects_qs.filter(
@@ -344,6 +344,11 @@ def project_detail_view(request, project_id):
         col['count'] = len(col['tasks'])
         col['total_hours'] = sum(t.estimated_hours for t in col['tasks'])
 
+    from apps.invoicing.models import AccountReceivable, Expense, PaymentInstallment
+    project_installments = list(project.installments.select_related('plan', 'invoice').order_by('due_date', 'installment_number'))
+    project_credits = list(project.credits.select_related('client').order_by('-created_at'))
+    project_expenses = list(project.expenses.select_related('category', 'supplier').order_by('-issue_date'))
+
     return render(request, 'projects/project_detail.html', {
         'business': business,
         'project': project,
@@ -354,6 +359,10 @@ def project_detail_view(request, project_id):
         'task_status_choices': ProjectTask.STATUS_CHOICES,
         'total_task_estimated_hours': total_task_estimated_hours,
         'total_task_logged_hours': total_task_logged_hours,
+        'project_installments': project_installments,
+        'project_credits': project_credits,
+        'project_expenses': project_expenses,
+        'payment_methods': PaymentInstallment.PAYMENT_METHOD_CHOICES,
         'today': timezone.now().date(),
     })
 
@@ -538,6 +547,7 @@ def project_task_create_view(request, project_id):
 
         due_date = request.POST.get('due_date') or None
         estimated_hours = parse_decimal(request.POST.get('estimated_hours'), '0.00')
+        logged_hours = parse_decimal(request.POST.get('logged_hours'), '0.00')
         assigned_to_id = request.POST.get('assigned_to_id')
         assigned_to = StaffMember.objects.filter(id=assigned_to_id, business=business).first() if assigned_to_id else None
 
@@ -551,6 +561,7 @@ def project_task_create_view(request, project_id):
                 due_date=due_date,
                 assigned_to=assigned_to,
                 estimated_hours=estimated_hours,
+                logged_hours=logged_hours,
             )
             project.update_progress_auto()
 

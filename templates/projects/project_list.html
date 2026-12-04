@@ -28,7 +28,7 @@
                     <i data-lucide="tags" class="w-3.5 h-3.5 text-rose-800 shrink-0"></i>
                     <span class="truncate">Tipos de Proyecto</span>
                 </a>
-                <a href="{% url 'project_create' %}" class="col-span-2 sm:col-span-1 h-10 px-4 rounded-xl bg-slate-950 hover:bg-rose-900 text-white font-bold text-xs inline-flex items-center justify-center gap-2 shadow-sm transition">
+                <a href="{% url 'project_create' %}" data-tour="create-btn" class="col-span-2 sm:col-span-1 h-10 px-4 rounded-xl bg-slate-950 hover:bg-rose-900 text-white font-bold text-xs inline-flex items-center justify-center gap-2 shadow-sm transition">
                     <i data-lucide="plus-circle" class="w-4 h-4 text-rose-400"></i>
                     <span>Nuevo Proyecto</span>
                 </a>
@@ -93,7 +93,7 @@
         </div>
 
         <!-- Search & Type Filter -->
-        <form method="GET" action="{% url 'project_list' %}" id="filterForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <form method="GET" action="{% url 'project_list' %}" id="filterForm" data-tour="filters-panel" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <input type="hidden" name="view" id="inputViewMode" value="{{ view_mode|default:'kanban' }}">
             {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
 

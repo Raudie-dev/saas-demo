@@ -275,7 +275,9 @@ def get_filtered_analytics_data(business, request):
     invoices_issued = invoices_qs.filter(status__in=['ISSUED', 'PARTIAL']).aggregate(total=Sum('total_amount'))['total'] or Decimal('0.00')
     invoices_overdue = invoices_qs.filter(status='OVERDUE').aggregate(total=Sum('total_amount'))['total'] or Decimal('0.00')
     
-    accounts_receivable = AccountReceivable.objects.filter(business=business, status='PENDING').aggregate(total=Sum('amount_due'))['total'] or Decimal('0.00')
+    active_credits_qs = AccountReceivable.objects.filter(business=business, status__in=['PENDING', 'PARTIAL'])
+    credits_receivable = sum((c.balance for c in active_credits_qs), Decimal('0.00'))
+    accounts_receivable = credits_receivable
     accounts_payable = Expense.objects.filter(business=business, status='PENDING').aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
 
     # Integración con el Módulo de Cobranzas / Cuotas (PaymentInstallment & PaymentPlan)
@@ -331,10 +333,17 @@ def get_filtered_analytics_data(business, request):
     active_projects_budget = active_projects_qs.aggregate(total=Sum('budget'))['total'] or Decimal('0.00')
     completed_projects_count = projects_all.filter(status='COMPLETED').count()
 
-    # Cobrado en proyectos vs saldo pendiente
-    project_installments = installments_all.filter(project__isnull=False)
-    project_installments_collected = project_installments.filter(status='PAID').aggregate(total=Sum('amount_paid'))['total'] or Decimal('0.00')
-    project_installments_pending = sum((i.balance for i in project_installments.exclude(status__in=['PAID', 'CANCELLED'])), Decimal('0.00'))
+    # Cobrado en proyectos vs saldo pendiente (incluye cuotas parciales y créditos/fiados de proyectos)
+    project_installments = installments_all.filter(project__isnull=False).exclude(status='CANCELLED')
+    project_credits = AccountReceivable.objects.filter(business=business, project__isnull=False).exclude(status='CANCELLED')
+    project_installments_collected = (
+        (project_installments.aggregate(total=Sum('amount_paid'))['total'] or Decimal('0.00'))
+        + (project_credits.aggregate(total=Sum('amount_paid'))['total'] or Decimal('0.00'))
+    )
+    project_installments_pending = (
+        sum((i.balance for i in project_installments.exclude(status='PAID')), Decimal('0.00'))
+        + sum((c.balance for c in project_credits.filter(status__in=['PENDING', 'PARTIAL'])), Decimal('0.00'))
+    )
 
     # Top Proyectos por Presupuesto
     top_projects = list(projects_all.order_by('-budget')[:5])

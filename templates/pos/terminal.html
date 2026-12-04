@@ -377,12 +377,12 @@
                 </div>
 
                 <!-- Prominent Total Callout -->
-                <div class="p-4 rounded-2xl bg-gradient-to-r from-slate-900 via-rose-950 to-slate-900 text-white flex justify-between items-center shadow-inner">
+                <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200 flex justify-between items-center shadow-2xs">
                     <div>
-                        <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider block">Total a Cobrar</span>
-                        <span id="live-items-desc" class="text-[11px] text-rose-200">Sin ítems seleccionados</span>
+                        <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wider block">Total a Cobrar</span>
+                        <span id="live-items-desc" class="text-[11px] font-medium text-emerald-700">Sin ítems seleccionados</span>
                     </div>
-                    <span id="live-total-display" class="text-2xl font-black text-emerald-400 font-mono">{{ business.currency }}0.00</span>
+                    <span id="live-total-display" class="text-2xl font-black text-emerald-700 font-mono">{{ business.currency }}0.00</span>
                 </div>
 
                 <!-- Payment Method Section -->
@@ -408,6 +408,9 @@
                             <input type="radio" name="payment_method" value="Efectivo" checked class="text-rose-900 focus:ring-rose-900"> Efectivo
                         </label>
                         {% endfor %}
+                        <label class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 flex items-center gap-2 text-xs font-bold cursor-pointer hover:border-amber-600 text-amber-900 transition">
+                            <input type="radio" name="payment_method" value="Crédito / Fiado" class="text-amber-600 focus:ring-amber-600"> Crédito / Fiado
+                        </label>
                     </div>
 
                     <!-- Multi / Split Payment Breakdown Container -->

@@ -208,6 +208,11 @@ def pos_terminal_view(request):
             if post_app_id:
                 app_instance = Appointment.objects.filter(id=post_app_id, business=business).first()
 
+            is_credit_sale = (not is_split_payment) and (payment_method.strip().lower() in ['crédito / fiado', 'credito / fiado', 'crédito', 'credito', 'fiado'])
+            if is_credit_sale and not client:
+                messages.error(request, "Para registrar una venta a Crédito / Fiado debes seleccionar un cliente.")
+                return redirect('pos_terminal')
+
             sale = Sale.objects.create(
                 business=business,
                 branch=current_branch,
@@ -218,7 +223,7 @@ def pos_terminal_view(request):
                 payment_method=payment_method,
                 tip_amount=tip_amount,
                 discount_amount=discount_amount,
-                status='COMPLETED'
+                status='CREDIT' if is_credit_sale else 'COMPLETED'
             )
             
             # Process services
@@ -295,9 +300,23 @@ def pos_terminal_view(request):
 
             sale.save()
             
-            if client:
-                client.total_spent += total
-                client.save(update_fields=['total_spent'])
+            if is_credit_sale and client:
+                from apps.invoicing.models import AccountReceivable
+                due_date_str = request.POST.get('credit_due_date') or ''
+                due_date_val = due_date_str if due_date_str else (timezone.now().date() + timezone.timedelta(days=15))
+                AccountReceivable.objects.create(
+                    business=business,
+                    client=client,
+                    sale=sale,
+                    concept=f"Venta POS a Crédito #{str(sale.id)[:8]}",
+                    amount_due=total,
+                    amount_paid=Decimal('0.00'),
+                    due_date=due_date_val,
+                    status='PENDING',
+                    notes=f"Venta POS #{str(sale.id)[:8]} registrada a crédito / fiado.",
+                )
+            elif client:
+                client.recalculate_total_spent()
 
                 # Otorgar Puntos de Fidelización
                 from apps.marketing.models import LoyaltyProgram, LoyaltyCard
@@ -315,15 +334,17 @@ def pos_terminal_view(request):
                     app_obj.status = 'COMPLETED'
                     app_obj.save(update_fields=['status'])
 
-            # Record cash movement in cash register
-            CashMovement.objects.create(
-                cash_register=active_register,
-                movement_type='INCOME',
-                amount=total,
-                concept=f"Venta POS #{str(sale.id)[:8]} ({sale.payment_method})"
-            )
-
-            messages.success(request, f"¡Venta #{str(sale.id)[:8]} registrada correctamente por {business.currency}{total}!")
+            if not is_credit_sale:
+                # Record cash movement in cash register
+                CashMovement.objects.create(
+                    cash_register=active_register,
+                    movement_type='INCOME',
+                    amount=total,
+                    concept=f"Venta POS #{str(sale.id)[:8]} ({sale.payment_method})"
+                )
+                messages.success(request, f"¡Venta #{str(sale.id)[:8]} registrada correctamente por {business.currency}{total}!")
+            else:
+                messages.success(request, f"¡Crédito / Fiado #{str(sale.id)[:8]} registrado para {client.full_name} por {business.currency}{total}!")
 
             if client:
                 request.session['completed_sale_client_id'] = str(client.id)

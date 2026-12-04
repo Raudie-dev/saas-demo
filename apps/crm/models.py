@@ -69,6 +69,43 @@ class Client(TimeStampedModel):
     def __str__(self):
         return f"{self.full_name} ({self.phone})"
 
+    def recalculate_total_spent(self, save=True):
+        """
+        Recalcula el total real gastado/pagado por el cliente sumando todas sus ventas
+        completadas (POS, proyectos, cuotas y facturas pagadas) sin contar créditos impagos.
+        """
+        from decimal import Decimal
+        from django.db.models import Sum
+
+        sales_total = (
+            self.sales.filter(status='COMPLETED').aggregate(total=Sum('total_amount'))['total']
+            or Decimal('0.00')
+        )
+        # Incluir facturas pagadas manualmente que no tengan una venta asociada
+        unlinked_invoices_total = (
+            self.invoices.filter(status='PAID', sale__isnull=True).aggregate(total=Sum('total_amount'))['total']
+            or Decimal('0.00')
+        )
+        total = sales_total + unlinked_invoices_total
+        if save and self.total_spent != total:
+            self.total_spent = total
+            self.save(update_fields=['total_spent'])
+        return total
+
+    @property
+    def credit_pending_total(self):
+        """Saldo total pendiente por créditos/fiados y cuotas activas."""
+        from decimal import Decimal
+        ar_pending = sum(
+            (ar.balance for ar in self.accounts_receivable.filter(status__in=['PENDING', 'PARTIAL'])),
+            Decimal('0.00'),
+        )
+        inst_pending = sum(
+            (inst.balance for inst in self.installments.filter(status__in=['PENDING', 'PARTIAL', 'OVERDUE'])),
+            Decimal('0.00'),
+        )
+        return ar_pending + inst_pending
+
 class ClientNote(TimeStampedModel):
     client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="client_notes")
     author = models.CharField(max_length=100, default="Sistema")

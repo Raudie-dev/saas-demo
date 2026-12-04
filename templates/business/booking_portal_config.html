@@ -405,7 +405,7 @@
             </p>
 
             <!-- Simulated WhatsApp Preview Card -->
-            <div class="max-w-sm mx-auto bg-[#eef7f0] p-3 rounded-2xl border border-emerald-200/80 shadow-sm space-y-2">
+            <div class="max-w-sm mx-auto bg-[#eef7f0] dark:bg-emerald-950/30 p-3 rounded-2xl border border-emerald-200/80 shadow-sm space-y-2">
                 <div class="bg-white rounded-xl overflow-hidden border border-emerald-100 shadow-sm">
                     <div class="aspect-video w-full bg-slate-100 flex items-center justify-center overflow-hidden relative" id="ogPreviewImageBox">
                         {% if business.logo_url %}
@@ -494,7 +494,7 @@
         </div>
 
         <!-- PREVIEW FRAME WORKSPACE -->
-        <div class="bg-gradient-to-b from-slate-100 via-slate-100/70 to-slate-200/80 rounded-2xl p-2.5 sm:p-8 flex justify-center items-center min-h-[580px] sm:min-h-[640px] overflow-hidden border border-slate-200/80 relative">
+        <div class="bg-gradient-to-b from-slate-100 via-slate-100/70 to-slate-200/80 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900 rounded-2xl p-2.5 sm:p-8 flex justify-center items-center min-h-[580px] sm:min-h-[640px] overflow-hidden border border-slate-200/80 relative">
             
             <!-- SMARTPHONE MOCKUP FRAME -->
             <div id="mobileDeviceFrame" class="w-full max-w-[380px] h-[640px] sm:h-[720px] bg-slate-950 rounded-[36px] sm:rounded-[48px] p-2.5 sm:p-3 shadow-2xl ring-1 ring-slate-800 transition-all duration-300 flex flex-col relative">
@@ -976,7 +976,9 @@
             return;
         }
 
-        const croppedBase64 = canvas.toDataURL('image/jpeg', 0.92);
+        const croppedBase64 = activeCropTarget === 'logo'
+            ? canvas.toDataURL('image/png')
+            : canvas.toDataURL('image/jpeg', 0.92);
 
         if (activeCropTarget === 'logo') {
             // Update hidden input

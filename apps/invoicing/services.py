@@ -1,7 +1,14 @@
 from decimal import Decimal
 from django.utils import timezone
-from apps.invoicing.models import Invoice, InvoiceItem, PaymentInstallment, PaymentPlan, Quote
+from apps.invoicing.models import AccountReceivable, Invoice, InvoiceItem, PaymentInstallment, PaymentPlan, Quote
 from apps.pos.models import Sale, SalePayment, SaleItem
+
+
+def sync_client_total_spent(client):
+    """Sincroniza el campo total_spent del cliente con todas sus compras y cobros completados."""
+    if client:
+        return client.recalculate_total_spent()
+    return Decimal('0.00')
 
 
 def get_next_invoice_number(business):
@@ -62,6 +69,7 @@ def create_invoice_for_installment(installment, charge_amount, payment_method='T
 
     installment.invoice = invoice
     installment.save(update_fields=['invoice'])
+    sync_client_total_spent(installment.client)
     return invoice
 
 
@@ -170,6 +178,7 @@ def charge_and_invoice_quote(quote, payment_method='Transferencia', reference=No
         notes=notes
     )
     plan.update_status()
+    sync_client_total_spent(client)
 
     return invoice
 
@@ -223,6 +232,7 @@ def mark_invoice_as_paid(invoice, payment_method='Transferencia', reference=None
         if inst.plan:
             inst.plan.update_status()
 
+    sync_client_total_spent(invoice.client)
     return invoice
 
 
@@ -245,3 +255,79 @@ def backfill_invoices_for_paid_installments():
         )
         created.append(inv)
     return created
+
+
+def register_credit_payment(credit, charge_amount, payment_method='Efectivo', paid_date=None, reference=None, notes=None):
+    """
+    Registra un abono o liquidación total sobre un Crédito / Fiado (AccountReceivable),
+    generando la venta financiera real, su factura pagada y actualizando el total gastado del cliente.
+    """
+    paid_date = paid_date or timezone.now().date()
+    business = credit.business
+    charge_amount = min(Decimal(str(charge_amount)), credit.balance)
+    if charge_amount <= Decimal('0.00'):
+        return None
+
+    client = credit.client
+    client_label = client.full_name if client else "Cliente General"
+    project_label = f" (Proyecto: {credit.project.name})" if credit.project else ""
+
+    sale = Sale.objects.create(
+        business=business,
+        client=client,
+        total_amount=charge_amount,
+        subtotal=charge_amount,
+        status='COMPLETED',
+        payment_method=payment_method,
+        notes=(
+            f"Abono Crédito / Fiado: {credit.concept}{project_label}. "
+            f"Cliente: {client_label}. Ref: {reference or 'S/R'}. {notes or ''}"
+        ).strip(),
+    )
+
+    SalePayment.objects.create(
+        sale=sale,
+        payment_method=payment_method,
+        amount=charge_amount,
+    )
+
+    SaleItem.objects.create(
+        sale=sale,
+        item_type='SERVICE',
+        quantity=1,
+        unit_price=charge_amount,
+        total_price=charge_amount,
+    )
+
+    invoice_number = get_next_invoice_number(business)
+    invoice = Invoice.objects.create(
+        business=business,
+        client=client,
+        sale=sale,
+        invoice_number=invoice_number,
+        issue_date=paid_date,
+        due_date=paid_date,
+        status='PAID',
+        payment_method=payment_method,
+        subtotal=charge_amount,
+        tax_amount=Decimal('0.00'),
+        total_amount=charge_amount,
+        notes=f"Abono Crédito: {credit.concept}{project_label}. Ref: {reference or 'S/R'}.",
+    )
+
+    InvoiceItem.objects.create(
+        invoice=invoice,
+        description=f"Abono Crédito: {credit.concept}{project_label}",
+        quantity=1,
+        unit_price=charge_amount,
+        total_price=charge_amount,
+    )
+
+    credit.amount_paid = min(credit.amount_due, (credit.amount_paid or Decimal('0.00')) + charge_amount)
+    credit.status = 'PAID' if credit.amount_paid >= credit.amount_due else 'PARTIAL'
+    if notes:
+        credit.notes = f"{credit.notes or ''}\n[{paid_date}] Abono {charge_amount}: {notes}".strip()
+    credit.save(update_fields=['amount_paid', 'status', 'notes'])
+
+    sync_client_total_spent(client)
+    return sale

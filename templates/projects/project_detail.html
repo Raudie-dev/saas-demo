@@ -128,94 +128,190 @@
             </div>
         </div>
 
-        <!-- Floating Modal: Add Task / Deliverable -->
-        <div id="taskFormModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden flex items-center justify-center p-4 transition-all" onclick="if(event.target === this) closeAddTaskModal()">
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg p-6 sm:p-7 space-y-5 relative animate-in fade-in zoom-in-95 duration-200" onclick="event.stopPropagation()">
-                
-                <!-- Modal Header -->
-                <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 flex items-center justify-center font-bold shrink-0">
-                            <i data-lucide="check-square" class="w-5 h-5 text-rose-900"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-extrabold text-slate-900 text-base leading-tight">Nuevo Entregable o Tarea</h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Define los detalles y etapa inicial para este proyecto.</p>
-                        </div>
-                    </div>
-                    <button type="button" onclick="closeAddTaskModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
+        <!-- Floating Modal: Add Task / Deliverable (Trello Style - Identical to Detail Modal) -->
+        <div id="taskFormModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden flex items-center justify-center p-2 sm:p-4 transition-all" onclick="if(event.target === this) closeAddTaskModal()">
+            <form method="POST" action="{% url 'project_task_create' project.id %}" id="addTaskForm" class="bg-white text-slate-800 rounded-2xl border border-slate-200 shadow-2xl w-full max-w-4xl relative animate-in fade-in zoom-in-95 duration-200 max-h-[92vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+                {% csrf_token %}
 
-                <!-- Form -->
-                <form method="POST" action="{% url 'project_task_create' project.id %}" id="addTaskForm" class="space-y-4">
-                    {% csrf_token %}
-
-                    <div class="space-y-1.5">
-                        <label class="text-xs font-bold text-slate-700">Título de la Tarea / Entregable *</label>
-                        <input type="text" name="title" id="taskTitleInput" required placeholder="Ej: Diseño de feed inicial / Wireframes web / Guión de Reels" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-800/20 focus:border-rose-800">
+                <!-- Trello Modal Header -->
+                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/70 shrink-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white text-slate-700 border border-slate-200 shadow-2xs text-xs font-bold">
+                            <i data-lucide="trello" class="w-3.5 h-3.5 text-rose-900"></i>
+                            <span id="createTaskColumnBadge">Por Hacer</span>
+                        </span>
+                        <span class="text-xs text-slate-400 font-medium hidden sm:inline">en {{ project.name }}</span>
                     </div>
 
-                    <div class="space-y-1.5">
-                        <label class="text-xs font-bold text-slate-700">Detalle / Notas de la tarea (opcional)</label>
-                        <textarea name="description" rows="2" placeholder="Especificaciones, enlaces o notas breves..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-800/20 focus:border-rose-800 resize-none"></textarea>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div class="space-y-1.5">
-                            <label class="text-xs font-bold text-slate-700">Etapa Inicial</label>
-                            <select name="status" id="taskInitialStatus" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-rose-800/20 focus:border-rose-800">
-                                {% for scode, slabel in task_status_choices %}
-                                <option value="{{ scode }}">{{ slabel }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <label class="text-xs font-bold text-slate-700">Responsable Asignado</label>
-                            <select name="assigned_to_id" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-rose-800/20 focus:border-rose-800">
-                                <option value="">-- Sin asignar --</option>
-                                {% for s in staff_members %}
-                                <option value="{{ s.id }}">{{ s.full_name }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div class="space-y-1.5">
-                            <label class="text-xs font-bold text-slate-700">Prioridad</label>
-                            <select name="priority" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-rose-800/20 focus:border-rose-800">
-                                {% for code, label in priority_choices %}
-                                <option value="{{ code }}" {% if code == 'MEDIUM' %}selected{% endif %}>{{ label }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <label class="text-xs font-bold text-slate-700">Horas Estimadas</label>
-                            <input type="number" step="0.25" min="0" name="estimated_hours" placeholder="Ej: 2.5" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-800/20 focus:border-rose-800">
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <label class="text-xs font-bold text-slate-700">Fecha Límite</label>
-                            <input type="date" name="due_date" value="{{ project.due_date|date:'Y-m-d'|default:'' }}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-800/20 focus:border-rose-800">
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
-                        <button type="button" onclick="closeAddTaskModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
-                            Cancelar
-                        </button>
-                        <button type="submit" class="px-5 py-2 rounded-xl bg-slate-950 hover:bg-rose-900 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5">
+                    <div class="flex items-center gap-2">
+                        <button type="submit" class="h-8 px-3.5 rounded-lg bg-slate-950 hover:bg-rose-900 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer">
                             <i data-lucide="plus" class="w-3.5 h-3.5 text-rose-400"></i>
                             <span>Guardar Tarea</span>
                         </button>
+                        <button type="button" onclick="closeAddTaskModal()" class="h-8 w-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition flex items-center justify-center cursor-pointer">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
                     </div>
-                </form>
+                </div>
 
-            </div>
+                <!-- Trello Modal Body: Two Columns Layout -->
+                <div class="flex-1 overflow-y-auto custom-scrollbar flex flex-col md:flex-row bg-white">
+
+                    <!-- Left Column -->
+                    <div class="flex-1 p-6 space-y-6 md:border-r border-slate-100">
+
+                        <!-- Title -->
+                        <div class="flex items-start gap-3">
+                            <div class="mt-1 w-6 h-6 rounded-lg border border-slate-300 bg-white flex items-center justify-center shrink-0 shadow-2xs">
+                                <i data-lucide="check-square" class="w-3.5 h-3.5 text-rose-800"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <input type="text" name="title" id="taskTitleInput" required class="w-full text-lg sm:text-xl font-black text-slate-900 bg-transparent hover:bg-slate-50 focus:bg-white rounded-lg px-2 py-1 -ml-2 border border-transparent focus:border-rose-300 focus:ring-2 focus:ring-rose-800/20 focus:outline-none transition" placeholder="Título de la tarea o entregable *">
+                                <p class="text-[11px] text-slate-400 mt-0.5 ml-0.5">Nuevo entregable en {{ project.name }}</p>
+                            </div>
+                        </div>
+
+                        <!-- Quick Properties Chips -->
+                        <div class="flex flex-wrap gap-4 items-start pt-1">
+                            <div class="space-y-1.5">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Etapa / Lista</span>
+                                <select name="status" id="taskInitialStatus" onchange="syncCreateTaskColumnBadge()" class="h-8.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-800/20 focus:border-rose-800 cursor-pointer transition shadow-2xs">
+                                    {% for scode, slabel in task_status_choices %}
+                                    <option value="{{ scode }}">{{ slabel }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Prioridad</span>
+                                <select name="priority" id="createTaskPrioritySelect" class="h-8.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-800/20 focus:border-rose-800 cursor-pointer transition shadow-2xs">
+                                    {% for code, label in priority_choices %}
+                                    <option value="{{ code }}" {% if code == 'MEDIUM' %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Vencimiento</span>
+                                <input type="date" name="due_date" id="createTaskDueDateInput" value="{{ project.due_date|date:'Y-m-d'|default:'' }}" class="h-8.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-800/20 focus:border-rose-800 cursor-pointer transition shadow-2xs">
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Miembro</span>
+                                <select name="assigned_to_id" id="createTaskAssignedSelect" class="h-8.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-800/20 focus:border-rose-800 cursor-pointer transition shadow-2xs">
+                                    <option value="">Sin asignar</option>
+                                    {% for s in staff_members %}
+                                    <option value="{{ s.id }}">{{ s.full_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Hours Tracking Bar -->
+                        <div class="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80">
+                            <div class="space-y-1">
+                                <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
+                                    <span>Horas Estimadas</span>
+                                </label>
+                                <input type="number" step="0.25" min="0" name="estimated_hours" value="0" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-800/20 focus:border-rose-800 shadow-2xs" placeholder="0.0">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                                    <i data-lucide="timer" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                    <span>Horas Registradas</span>
+                                </label>
+                                <input type="number" step="0.25" min="0" name="logged_hours" value="0" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-black text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-800/20 focus:border-emerald-600 shadow-2xs" placeholder="0.0">
+                            </div>
+                        </div>
+
+                        <!-- Description Section with Trello Toolbar -->
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="align-left" class="w-4 h-4 text-slate-500"></i>
+                                    <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Descripción</h4>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2 border border-slate-200 rounded-xl bg-white p-3 shadow-sm">
+                                <div class="flex items-center gap-1 pb-2 border-b border-slate-100 text-slate-500 text-xs">
+                                    <button type="button" onclick="formatTrelloDesc('bold', 'createTaskDescTextarea')" class="p-1.5 rounded hover:bg-slate-100 hover:text-slate-900 transition" title="Negrita">
+                                        <i data-lucide="bold" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button type="button" onclick="formatTrelloDesc('italic', 'createTaskDescTextarea')" class="p-1.5 rounded hover:bg-slate-100 hover:text-slate-900 transition" title="Cursiva">
+                                        <i data-lucide="italic" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button type="button" onclick="formatTrelloDesc('header', 'createTaskDescTextarea')" class="p-1.5 rounded hover:bg-slate-100 hover:text-slate-900 transition" title="Encabezado">
+                                        <i data-lucide="heading" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button type="button" onclick="formatTrelloDesc('list', 'createTaskDescTextarea')" class="p-1.5 rounded hover:bg-slate-100 hover:text-slate-900 transition" title="Lista de viñetas">
+                                        <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button type="button" onclick="formatTrelloDesc('check', 'createTaskDescTextarea')" class="p-1.5 rounded hover:bg-slate-100 hover:text-slate-900 transition" title="Casilla de verificación">
+                                        <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+
+                                <textarea name="description" id="createTaskDescTextarea" rows="5" class="w-full bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none resize-y leading-relaxed font-sans" placeholder="Escribe aquí los detalles, especificaciones, enlaces o checklist inicial..."></textarea>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Right Column: Sidebar Actions -->
+                    <div class="w-full md:w-72 p-6 bg-slate-50/70 border-t md:border-t-0 border-slate-100 space-y-6 shrink-0 flex flex-col justify-between">
+                        <div class="space-y-6">
+                            <div class="space-y-2">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Añadir a la tarjeta</span>
+                                <div class="space-y-1.5">
+                                    <button type="button" onclick="document.getElementById('createTaskAssignedSelect')?.focus()" class="w-full h-8.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 text-xs font-bold transition flex items-center gap-2 border border-slate-200/80 shadow-2xs cursor-pointer">
+                                        <i data-lucide="user" class="w-3.5 h-3.5 text-slate-500"></i>
+                                        <span>Miembros</span>
+                                    </button>
+                                    <button type="button" onclick="document.getElementById('createTaskPrioritySelect')?.focus()" class="w-full h-8.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 text-xs font-bold transition flex items-center gap-2 border border-slate-200/80 shadow-2xs cursor-pointer">
+                                        <i data-lucide="tag" class="w-3.5 h-3.5 text-amber-500"></i>
+                                        <span>Prioridad / Etiquetas</span>
+                                    </button>
+                                    <button type="button" onclick="document.getElementById('createTaskDueDateInput')?.focus()" class="w-full h-8.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 text-xs font-bold transition flex items-center gap-2 border border-slate-200/80 shadow-2xs cursor-pointer">
+                                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-blue-500"></i>
+                                        <span>Fechas</span>
+                                    </button>
+                                    <button type="button" onclick="formatTrelloDesc('check', 'createTaskDescTextarea')" class="w-full h-8.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 text-xs font-bold transition flex items-center gap-2 border border-slate-200/80 shadow-2xs cursor-pointer">
+                                        <i data-lucide="check-square" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                        <span>Checklist</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3 pt-4 border-t border-slate-200/80">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="message-square" class="w-4 h-4 text-slate-400"></i>
+                                    <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Actividad & Notas</h4>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-white border border-slate-200/80 space-y-1 shadow-2xs text-xs">
+                                    <div class="flex items-center justify-between text-[10px] text-slate-400">
+                                        <span class="font-bold text-slate-700">Sistema</span>
+                                        <span>Nueva tarjeta</span>
+                                    </div>
+                                    <p class="text-slate-600 text-[11px]">Al guardar, la tarjeta aparecerá inmediatamente en el tablero de entregables.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-200/80">
+                            <button type="button" onclick="closeAddTaskModal()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                                Cancelar
+                            </button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-950 hover:bg-rose-900 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="plus" class="w-3.5 h-3.5 text-rose-400"></i>
+                                <span>Guardar Tarea</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </form>
         </div>
 
         <!-- ============================================================== -->
@@ -730,8 +826,20 @@
                     <p class="text-[10px] text-slate-500 font-semibold mt-0.5">Tarifa: {{ business.currency }}{{ project.hourly_rate }}/h</p>
                     {% endif %}
                 </div>
-                <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                <div class="w-9 h-9 rounded-xl bg-slate-200/80 text-slate-700 flex items-center justify-center">
                     <i data-lucide="dollar-sign" class="w-4 h-4"></i>
+                </div>
+            </div>
+
+            <!-- Total Collected / Spent by Client -->
+            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Cobrado / Gastado</p>
+                    <p class="text-xl font-black text-emerald-900 mt-0.5">{{ business.currency }}{{ project.total_collected|floatformat:2 }}</p>
+                    <p class="text-[10px] text-emerald-700 font-semibold mt-0.5">Pendiente: {{ business.currency }}{{ project.total_pending|floatformat:2 }}</p>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
                 </div>
             </div>
 
@@ -761,7 +869,191 @@
         </div>
     </div>
 
+    <!-- ============================================================== -->
+    <!-- FINANZAS, COBROS Y CRÉDITOS (FIADOS) DEL PROYECTO              -->
+    <!-- ============================================================== -->
+    <div class="glass-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+                <h3 class="font-extrabold text-slate-900 text-sm uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="landmark" class="w-4 h-4 text-rose-800"></i>
+                    <span>Finanzas, Cobros & Créditos del Proyecto</span>
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">Registra pagos directos, cuotas o créditos (fiados) vinculados a este proyecto y al cliente.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="document.getElementById('projectChargeModal').classList.remove('hidden')" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                    <span>Registrar Cobro</span>
+                </button>
+                {% if project.client %}
+                <button type="button" onclick="document.getElementById('projectCreditModal').classList.remove('hidden')" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+                    <span>Registrar Crédito / Fiado</span>
+                </button>
+                {% endif %}
+                <a href="{% url 'payment_plan_list' %}?project_id={{ project.id }}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1.5">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    <span>Ver en Cobranzas</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Cobros & Cuotas del Proyecto -->
+            <div class="space-y-2.5">
+                <h4 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Cobros y Cuotas ({{ project_installments|length }})</h4>
+                {% if project_installments %}
+                <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                    {% for inst in project_installments %}
+                    <div class="p-3 bg-white flex items-center justify-between gap-3 text-xs">
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-900 truncate">{{ inst.concept }}</p>
+                            <p class="text-[11px] text-slate-500">Vence: {{ inst.due_date|date:"d/m/Y" }} • Pagado: {{ business.currency }}{{ inst.amount_paid|floatformat:2 }} / {{ business.currency }}{{ inst.amount|floatformat:2 }}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            {% if inst.status == 'PAID' %}
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Pagado</span>
+                            {% else %}
+                            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Pend. {{ business.currency }}{{ inst.balance|floatformat:2 }}</span>
+                            <form method="POST" action="{% url 'payment_installment_charge' inst.id %}" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="charge_amount" value="{{ inst.balance }}">
+                                <input type="hidden" name="payment_method" value="Transferencia">
+                                <input type="hidden" name="next" value="{% url 'project_detail' project.id %}">
+                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[10px] cursor-pointer">Cobrar</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-xs text-slate-400 italic p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200">No hay cobros o cuotas registradas en este proyecto todavía.</p>
+                {% endif %}
+            </div>
+
+            <!-- Créditos / Fiados del Proyecto -->
+            <div class="space-y-2.5">
+                <h4 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Créditos / Fiados ({{ project_credits|length }})</h4>
+                {% if project_credits %}
+                <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                    {% for cred in project_credits %}
+                    <div class="p-3 bg-white flex items-center justify-between gap-3 text-xs">
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-900 truncate">{{ cred.concept }}</p>
+                            <p class="text-[11px] text-slate-500">Vence: {{ cred.due_date|date:"d/m/Y" }} • Abonado: {{ business.currency }}{{ cred.amount_paid|floatformat:2 }} / {{ business.currency }}{{ cred.amount_due|floatformat:2 }}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            {% if cred.status == 'PAID' %}
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Liquidado</span>
+                            {% else %}
+                            <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px]">Debe {{ business.currency }}{{ cred.balance|floatformat:2 }}</span>
+                            <form method="POST" action="{% url 'credit_payment' cred.id %}" class="inline-flex items-center gap-1">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{% url 'project_detail' project.id %}">
+                                <input type="number" step="0.01" min="0.01" max="{{ cred.balance }}" name="charge_amount" value="{{ cred.balance }}" class="w-20 px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-bold">
+                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[10px] cursor-pointer">Abonar</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-xs text-slate-400 italic p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200">No hay créditos o fiados registrados en este proyecto.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
 </div>
+
+<!-- Modal: Registrar Cobro Directo del Proyecto -->
+<div id="projectChargeModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden flex items-center justify-center p-4" onclick="if(event.target === this) this.classList.add('hidden')">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md p-6 space-y-4" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="font-extrabold text-slate-900 text-base">Registrar Cobro del Proyecto</h3>
+            <button type="button" onclick="document.getElementById('projectChargeModal').classList.add('hidden')" class="p-1.5 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form method="POST" action="{% url 'payment_direct_charge' %}" class="space-y-3 text-xs">
+            {% csrf_token %}
+            <input type="hidden" name="project_id" value="{{ project.id }}">
+            {% if project.client %}<input type="hidden" name="client_id" value="{{ project.client.id }}">{% endif %}
+            <input type="hidden" name="next" value="{% url 'project_detail' project.id %}">
+            <div>
+                <label class="font-bold text-slate-700 block mb-1">Concepto</label>
+                <input type="text" name="concept" value="Pago Proyecto: {{ project.name }}" required class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Monto ({{ business.currency }})</label>
+                    <input type="number" step="0.01" min="0.01" name="amount" value="{{ project.budget|default:'0.00' }}" required class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold">
+                </div>
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Método de Pago</label>
+                    <select name="payment_method" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                        {% for val, label in payment_methods %}
+                        <option value="{{ val }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="font-bold text-slate-700 block mb-1">Notas / Referencia</label>
+                <input type="text" name="reference" placeholder="Nº transferencia o nota opcional" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="document.getElementById('projectChargeModal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-200 font-bold text-slate-600">Cancelar</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer">Confirmar Cobro</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Registrar Crédito / Fiado del Proyecto -->
+{% if project.client %}
+<div id="projectCreditModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden flex items-center justify-center p-4" onclick="if(event.target === this) this.classList.add('hidden')">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md p-6 space-y-4" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="font-extrabold text-slate-900 text-base">Registrar Crédito / Fiado</h3>
+            <button type="button" onclick="document.getElementById('projectCreditModal').classList.add('hidden')" class="p-1.5 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form method="POST" action="{% url 'credit_create' %}" class="space-y-3 text-xs">
+            {% csrf_token %}
+            <input type="hidden" name="project_id" value="{{ project.id }}">
+            <input type="hidden" name="client_id" value="{{ project.client.id }}">
+            <input type="hidden" name="next" value="{% url 'project_detail' project.id %}">
+            <div>
+                <label class="font-bold text-slate-700 block mb-1">Cliente</label>
+                <input type="text" value="{{ project.client.full_name }}" disabled class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-600">
+            </div>
+            <div>
+                <label class="font-bold text-slate-700 block mb-1">Concepto</label>
+                <input type="text" name="concept" value="Crédito Proyecto: {{ project.name }}" required class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Monto Total ({{ business.currency }})</label>
+                    <input type="number" step="0.01" min="0.01" name="amount_due" value="{{ project.budget|default:'0.00' }}" required class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold">
+                </div>
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Abono Inicial</label>
+                    <input type="number" step="0.01" min="0" name="initial_paid" value="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                </div>
+            </div>
+            <div>
+                <label class="font-bold text-slate-700 block mb-1">Fecha Límite de Pago</label>
+                <input type="date" name="due_date" required class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="document.getElementById('projectCreditModal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-200 font-bold text-slate-600">Cancelar</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer">Registrar Crédito</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
 
 <!-- Floating Modal: Editar Recursos & Delimitaciones del Proyecto -->
 <div id="editResourcesModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden flex items-center justify-center p-4 transition-all" onclick="if(event.target === this) closeEditResourcesModal()">
@@ -857,12 +1149,22 @@
 <script>
     const csrfToken = '{{ csrf_token }}';
 
+    function syncCreateTaskColumnBadge() {
+        const statusSelect = document.getElementById('taskInitialStatus');
+        const badge = document.getElementById('createTaskColumnBadge');
+        if (statusSelect && badge) {
+            const selectedOpt = statusSelect.options[statusSelect.selectedIndex];
+            if (selectedOpt) badge.textContent = selectedOpt.textContent;
+        }
+    }
+
     // Abrir modal con estado preseleccionado
     function openAddTaskModal(status = 'TODO') {
         const modal = document.getElementById('taskFormModal');
         const statusSelect = document.getElementById('taskInitialStatus');
         if (statusSelect) {
             statusSelect.value = status;
+            syncCreateTaskColumnBadge();
         }
         if (modal) {
             modal.classList.remove('hidden');
@@ -1023,9 +1325,11 @@
     }
 
     // Markdown insertion shortcuts
-    function formatTrelloDesc(action) {
-        toggleDescriptionEditMode(true);
-        const textarea = document.getElementById('trelloTaskDescTextarea');
+    function formatTrelloDesc(action, targetId = 'trelloTaskDescTextarea') {
+        if (targetId === 'trelloTaskDescTextarea') {
+            toggleDescriptionEditMode(true);
+        }
+        const textarea = document.getElementById(targetId);
         if (!textarea) return;
 
         const start = textarea.selectionStart;

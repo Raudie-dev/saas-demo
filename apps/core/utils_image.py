@@ -16,8 +16,8 @@ def process_image_to_webp(image_field, max_size=(1024, 1024), quality=80):
         # Open the image using Pillow
         img = Image.open(image_field)
         
-        # Convert image to RGB if it has an alpha channel or is not in RGB/RGBA
-        if img.mode in ("RGBA", "P"):
+        # Preservar transparencia (RGBA, LA, PA o paleta con transparency) al convertir a WebP
+        if img.mode in ("RGBA", "LA", "PA", "P") or "transparency" in img.info:
             img = img.convert("RGBA")
         else:
             img = img.convert("RGB")

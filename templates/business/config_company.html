@@ -1305,7 +1305,9 @@
             return;
         }
 
-        const croppedBase64 = canvas.toDataURL('image/jpeg', 0.92);
+        const croppedBase64 = activeCropTarget === 'logo'
+            ? canvas.toDataURL('image/png')
+            : canvas.toDataURL('image/jpeg', 0.92);
 
         if (activeCropTarget === 'logo') {
             document.getElementById('croppedLogoBase64').value = croppedBase64;
